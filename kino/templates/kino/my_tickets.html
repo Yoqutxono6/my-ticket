@@ -3,10 +3,21 @@
 <h2 class="mb-4">Mening chiptalarim</h2>
 <div class="list-group">
     {% for t in tickets %}
-    <div class="list-group-item">
-        <strong>{{ t.session.movie.title }}</strong><br>
-        {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.session.hall.name }}
-        · {{ t.row }}-qator, {{ t.seat }}-o'rin · {{ t.session.price }} so'm
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <strong>{{ t.session.movie.title }}</strong><br>
+            {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.session.hall.name }}
+            · {{ t.row }}-qator, {{ t.seat }}-o'rin · {{ t.session.price }} so'm<br>
+            {% if t.is_paid %}
+                <span class="badge bg-success">To'langan</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">To'lanmagan</span>
+                <a href="{% url 'payment' %}">To'lash</a>
+            {% endif %}
+        </div>
+        {% if t.is_paid %}
+        <img src="{% url 'ticket_qr' t.code %}" alt="QR-kod" width="110" height="110">
+        {% endif %}
     </div>
     {% empty %}
     <p>Sizda hali chipta yo'q.</p>

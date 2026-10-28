@@ -1,0 +1,13 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<h2>Chiptani tekshirish</h2>
+{% if ticket.is_paid %}
+    <div class="alert alert-success">CHIPTA YAROQLI (to'langan)</div>
+{% else %}
+    <div class="alert alert-danger">CHIPTA TO'LANMAGAN</div>
+{% endif %}
+<p><strong>{{ ticket.session.movie.title }}</strong><br>
+{{ ticket.session.start_time|date:"d.m.Y H:i" }} · {{ ticket.session.hall.name }}<br>
+{{ ticket.row }}-qator, {{ ticket.seat }}-o'rin<br>
+Egasi: {{ ticket.user.username }}</p>
+{% endblock %}

@@ -1,9 +1,14 @@
+import io
+
+import qrcode
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
 from django.db import IntegrityError, transaction
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 
 from .models import Movie, Session, Ticket
 
@@ -49,8 +54,8 @@ def session_seats(request, pk):
             except IntegrityError:
                 messages.error(request, f"{row}-qator, {seat}-o'rin allaqachon band qilingan.")
         if bought:
-            messages.success(request, f"{bought} ta chipta band qilindi.")
-            return redirect("my_tickets")
+            messages.success(request, f"{bought} ta o'rin band qilindi. Endi to'lovni amalga oshiring.")
+            return redirect("payment")
         return redirect("session_seats", pk=pk)
 
     taken = set(session.ticket_set.values_list("row", "seat"))
@@ -63,6 +68,33 @@ def session_seats(request, pk):
 
 
 @login_required
+def payment(request):
+    tickets = Ticket.objects.filter(user=request.user, is_paid=False).select_related("session__movie", "session__hall")
+    total = sum(t.session.price for t in tickets)
+    if request.method == "POST" and tickets:
+        tickets.update(is_paid=True)
+        messages.success(request, "To'lov muvaffaqiyatli amalga oshirildi (test rejimi).")
+        return redirect("my_tickets")
+    return render(request, "kino/payment.html", {"tickets": tickets, "total": total})
+
+
+@login_required
 def my_tickets(request):
     tickets = Ticket.objects.filter(user=request.user).select_related("session__movie", "session__hall")
     return render(request, "kino/my_tickets.html", {"tickets": tickets})
+
+
+@login_required
+def ticket_qr(request, code):
+    ticket = get_object_or_404(Ticket, code=code, user=request.user)
+    url = request.build_absolute_uri(reverse("verify_ticket", args=[ticket.code]))
+    img = qrcode.make(url)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return HttpResponse(buf.getvalue(), content_type="image/png")
+
+
+@user_passes_test(lambda u: u.is_staff)
+def verify_ticket(request, code):
+    ticket = get_object_or_404(Ticket, code=code)
+    return render(request, "kino/verify.html", {"ticket": ticket})

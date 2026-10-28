@@ -127,6 +127,6 @@ MAILERS = {
     },
 }
 
-LOGIN_URL = " login "
-LOGIN_REDIRECT_URL = " movie_list "
-LOGOUT_REDIRECT_URL =" movie_list "
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "movie_list"
+LOGOUT_REDIRECT_URL ="movie_list"

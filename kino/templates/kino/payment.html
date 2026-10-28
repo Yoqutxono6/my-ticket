@@ -1,0 +1,23 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<h2 class="mb-4">To'lov</h2>
+{% if tickets %}
+<div class="list-group mb-3">
+    {% for t in tickets %}
+    <div class="list-group-item d-flex justify-content-between">
+        <span><strong>{{ t.session.movie.title }}</strong> · {{ t.session.start_time|date:"d.m.Y H:i" }}
+        · {{ t.row }}-qator, {{ t.seat }}-o'rin</span>
+        <span>{{ t.session.price }} so'm</span>
+    </div>
+    {% endfor %}
+</div>
+<h4>Jami: {{ total }} so'm</h4>
+<p class="text-muted small">Bu test rejimi: haqiqiy pul yechilmaydi.</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-success">To'lash (test)</button>
+</form>
+{% else %}
+<p>To'lanishi kerak bo'lgan chipta yo'q.</p>
+{% endif %}
+{% endblock %}
