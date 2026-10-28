@@ -1,0 +1,19 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<a href="{% url 'movie_list' %}" class="btn btn-link mb-3">← Afishaga qaytish</a>
+<h2>{{ movie.title }}</h2>
+<p class="text-muted">{{ movie.genre }} · {{ movie.duration }} daqiqa · {{ movie.age_limit }}+</p>
+<p>{{ movie.description }}</p>
+
+<h4 class="mt-4">Seanslar</h4>
+<ul class="list-group">
+    {% for s in sessions %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.hall.name }} · <strong>{{ s.price }} so'm</strong></span>
+        <a href="{% url 'session_seats' s.pk %}" class="btn btn-danger btn-sm">Joy tanlash</a>
+    </li>
+    {% empty %}
+    <li class="list-group-item">Seanslar hali qo'shilmagan.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

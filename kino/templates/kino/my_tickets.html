@@ -1,0 +1,15 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<h2 class="mb-4">Mening chiptalarim</h2>
+<div class="list-group">
+    {% for t in tickets %}
+    <div class="list-group-item">
+        <strong>{{ t.session.movie.title }}</strong><br>
+        {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.session.hall.name }}
+        · {{ t.row }}-qator, {{ t.seat }}-o'rin · {{ t.session.price }} so'm
+    </div>
+    {% empty %}
+    <p>Sizda hali chipta yo'q.</p>
+    {% endfor %}
+</div>
+{% endblock %}

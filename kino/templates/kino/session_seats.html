@@ -1,0 +1,32 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<a href="{% url 'movie_detail' session.movie.pk %}" class="btn btn-link mb-2">← Orqaga</a>
+<h3>{{ session.movie.title }}</h3>
+<p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall.name }} · {{ session.price }} so'm</p>
+
+<div class="text-center mb-3 p-2 bg-dark text-white rounded">EKRAN</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="overflow-auto pb-2">
+    {% for row in rows %}
+        <div class="d-flex align-items-center mb-2">
+            <span class="me-2 text-muted" style="width:28px">{{ row.number }}</span>
+            <div class="d-flex gap-1">
+            {% for seat in row.seats %}
+                <input type="checkbox" class="btn-check" name="seats"
+                       id="s{{ row.number }}-{{ seat.num }}"
+                       value="{{ row.number }}-{{ seat.num }}"
+                       {% if seat.taken %}disabled{% endif %}>
+                <label class="btn btn-sm {% if seat.taken %}btn-secondary{% else %}btn-outline-success{% endif %}"
+                       style="min-width:38px"
+                       for="s{{ row.number }}-{{ seat.num }}">{{ seat.num }}</label>
+            {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+    <p class="small text-muted mt-3">Yashil kontur: bo'sh · Kulrang: band · To'ldirilgan yashil: siz tanlagan</p>
+    <button class="btn btn-danger">Tanlangan o'rinlarni band qilish</button>
+</form>
+{% endblock %}

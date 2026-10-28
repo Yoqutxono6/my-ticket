@@ -1,0 +1,20 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<h2 class="mb-4">Afisha</h2>
+<div class="row">
+    {% for movie in movies %}
+    <div class="col-12 col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ movie.title }}</h5>
+                <p class="text-muted">{{ movie.genre }} · {{ movie.duration }} daqiqa · {{ movie.age_limit }}+</p>
+                <p class="card-text">{{ movie.description|truncatechars:120 }}</p>
+                <a href="{% url 'movie_detail' movie.pk %}" class="btn btn-danger">Seanslarni ko'rish</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>Hozircha filmlar yo'q.</p>
+    {% endfor %}
+</div>
+{% endblock %}
