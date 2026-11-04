@@ -1,9 +1,29 @@
 {% extends "kino/base.html" %}
 {% block content %}
 <h2>Kirish</h2>
-<form method="post" class="col-md-5">
+<form method="post" class="col-md-6">
     {% csrf_token %}
     {{ form.as_p }}
     <button class="btn btn-danger">Kirish</button>
 </form>
+<script>
+document.querySelectorAll('input[type="password"]').forEach(function (input) {
+    var wrap = document.createElement('div');
+    wrap.className = 'input-group mb-2';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    input.classList.add('form-control');
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-outline-secondary';
+    btn.textContent = "Ko'rsatish";
+    btn.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Yashirish' : "Ko'rsatish";
+    });
+    wrap.appendChild(btn);
+});
+</script>
 {% endblock %}
