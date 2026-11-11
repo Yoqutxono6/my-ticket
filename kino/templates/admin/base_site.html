@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | my.ticket boshqaruvi{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+:root {
+    --primary: #3b1f6b;
+    --secondary: #5b3f8c;
+    --accent: #f2b134;
+    --primary-fg: #ffffff;
+    --header-bg: #2b1d3a;
+    --header-color: #f2b134;
+    --header-branding-color: #f2b134;
+    --header-link-color: #ffffff;
+    --breadcrumbs-bg: #5b3f8c;
+    --breadcrumbs-fg: #f4f1f7;
+    --breadcrumbs-link-fg: #f2b134;
+    --link-fg: #5b3f8c;
+    --link-hover-color: #c8102e;
+    --button-bg: #c8102e;
+    --button-hover-bg: #a00d25;
+    --default-button-bg: #5b3f8c;
+    --default-button-hover-bg: #3b1f6b;
+    --object-tools-bg: #5b3f8c;
+    --object-tools-hover-bg: #3b1f6b;
+    --selected-row: #fff3d6;
+}
+.module caption, .module h2 { background: #5b3f8c; }
+#site-name a { letter-spacing: .5px; }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">🎟️ my.ticket boshqaruv paneli</a></h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

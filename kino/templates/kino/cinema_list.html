@@ -1,0 +1,36 @@
+{% extends "kino/base.html" %}
+{% block content %}
+<h2 class="mb-4">🏢 Kinoteatrlar va Konsert zallari</h2>
+<div class="row">
+    {% for c in cinemas %}
+    <div class="col-12 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h4 class="card-title">🏢 {{ c.name }}</h4>
+                {% if c.address %}<p class="text-muted mb-1">📍 <strong>Manzil:</strong> {{ c.address }}</p>{% endif %}
+                {% if c.phone %}<p class="text-muted mb-2">📞 <strong>Telefon:</strong> {{ c.phone }}</p>{% endif %}
+                <p class="mb-2"><span class="badge bg-secondary">Zallar soni: {{ c.hall_set.all|length }}</span></p>
+
+                {% if c.history %}
+                <div class="bg-light p-2 rounded border mb-3 small">
+                    <strong>📜 Kinoteatr tarixi:</strong><br>
+                    {{ c.history }}
+                </div>
+                {% endif %}
+
+                <div class="mt-auto d-flex flex-wrap gap-2 pt-2">
+                    <a href="{% url 'movie_list' %}?cinema={{ c.pk }}" class="btn btn-danger btn-sm">🎬 Shu yerdagi seanslar</a>
+                    {% if c.map_url %}
+                        <a href="{{ c.map_url }}" target="_blank" class="btn btn-outline-primary btn-sm">🗺️ Xaritada ko'rish</a>
+                    {% elif c.latitude and c.longitude %}
+                        <a href="https://www.google.com/maps?q={{ c.latitude }},{{ c.longitude }}" target="_blank" class="btn btn-outline-primary btn-sm">🗺️ Geolokatsiya</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>Kinoteatrlar hali qo'shilmagan.</p>
+    {% endfor %}
+</div>
+{% endblock %}

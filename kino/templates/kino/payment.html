@@ -2,11 +2,16 @@
 {% block content %}
 <h2 class="mb-4">To'lov</h2>
 {% if tickets %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>O'rinlar band qilingan. To'lash uchun qolgan vaqt:</span>
+    <strong id="timer" data-seconds="{{ seconds_left }}" class="fs-5">--:--</strong>
+</div>
+
 <div class="list-group mb-3">
     {% for t in tickets %}
     <div class="list-group-item d-flex justify-content-between">
-        <span><strong>{{ t.session.movie.title }}</strong> · {{ t.session.start_time|date:"d.m.Y H:i" }}
-        · {{ t.row }}-qator, {{ t.seat }}-o'rin</span>
+        <span><strong>{{ t.session.movie.title }}</strong> · {{ t.session.hall.cinema.name|default:"" }} {{ t.session.hall.name }}<br>
+        {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.row }}-qator, {{ t.seat }}-o'rin</span>
         <span>{{ t.session.price }} so'm</span>
     </div>
     {% endfor %}
@@ -17,6 +22,20 @@
     {% csrf_token %}
     <button class="btn btn-success">To'lash (test)</button>
 </form>
+
+<script>
+var timer = document.getElementById('timer');
+var left = parseInt(timer.dataset.seconds, 10);
+function tick() {
+    if (left <= 0) { window.location.reload(); return; }
+    var m = String(Math.floor(left / 60)).padStart(2, '0');
+    var s = String(left % 60).padStart(2, '0');
+    timer.textContent = m + ':' + s;
+    left -= 1;
+}
+tick();
+setInterval(tick, 1000);
+</script>
 {% else %}
 <p>To'lanishi kerak bo'lgan chipta yo'q.</p>
 {% endif %}

@@ -1,19 +1,56 @@
 {% extends "kino/base.html" %}
 {% block content %}
-<a href="{% url 'movie_list' %}" class="btn btn-link mb-3">← Afishaga qaytish</a>
-<h2>{{ movie.title }}</h2>
-<p class="text-muted">{{ movie.genre }} · {{ movie.duration }} daqiqa · {{ movie.age_limit }}+</p>
-<p>{{ movie.description }}</p>
+<a href="{% url 'movie_list' %}" class="btn btn-link mb-3 px-0">← Afishaga qaytish</a>
 
-<h4 class="mt-4">Seanslar</h4>
-<ul class="list-group">
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <span class="badge bg-danger mb-2">{{ movie.get_category_display }}</span>
+        <h2 class="card-title">{{ movie.title }}</h2>
+        <p class="text-muted">{{ movie.genre }} · {{ movie.duration }} daqiqa · {{ movie.age_limit }}+</p>
+        <p>{{ movie.description }}</p>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            {% if movie.trailer_url %}
+                <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-outline-danger btn-sm">
+                    ▶️ Treyler / Reklamani ko'rish
+                </a>
+            {% endif %}
+            {% if movie.soundtrack_url %}
+                <a href="{{ movie.soundtrack_url }}" target="_blank" class="btn btn-outline-dark btn-sm">
+                    🎵 Saundtrek: {{ movie.soundtrack_title|default:"Tinglash" }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<h4 class="mt-4">📅 Faol Seanslar</h4>
+<ul class="list-group mb-4 shadow-sm">
     {% for s in sessions %}
     <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.hall.name }} · <strong>{{ s.price }} so'm</strong></span>
+        <span>
+            <strong>{{ s.hall.cinema.name|default:"Kinoteatr" }}</strong> · {{ s.hall.name }}<br>
+            <span class="text-muted">🕒 {{ s.start_time|date:"d.m.Y H:i" }}</span> · <strong>{{ s.price }} so'm</strong>
+        </span>
         <a href="{% url 'session_seats' s.pk %}" class="btn btn-danger btn-sm">Joy tanlash</a>
     </li>
     {% empty %}
-    <li class="list-group-item">Seanslar hali qo'shilmagan.</li>
+    <li class="list-group-item text-muted">Faol seanslar hozircha yo'q.</li>
     {% endfor %}
 </ul>
+
+{% if past_sessions %}
+<h5 class="mt-4 text-muted">🗄️ Bo'lib o'tgan seanslar (Arxiv)</h5>
+<ul class="list-group opacity-75 mb-4">
+    {% for s in past_sessions %}
+    <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
+        <span>
+            <strong>{{ s.hall.cinema.name|default:"Kinoteatr" }}</strong> · {{ s.hall.name }}<br>
+            <small class="text-muted">{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.price }} so'm</small>
+        </span>
+        <span class="badge bg-secondary">Yakunlangan</span>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

@@ -1,4 +1,5 @@
 import io
+from datetime import timedelta
 
 import qrcode
 from django.contrib import messages
@@ -9,18 +10,52 @@ from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
+from django.utils import timezone
 
-from .models import Movie, Session, Ticket
+from .models import Cinema, Movie, Session, Ticket
+
+HOLD_MINUTES = 1  # to'lanmagan o'rin necha daqiqa band turadi
+
+
+def release_expired():
+    """Vaqti tugagan, to'lanmagan chiptalarni o'chiradi (o'rin bo'shaydi)."""
+    limit = timezone.now() - timedelta(minutes=HOLD_MINUTES)
+    Ticket.objects.filter(is_paid=False, created_at__lt=limit).delete()
 
 
 def movie_list(request):
     movies = Movie.objects.all()
-    return render(request, "kino/movie_list.html", {"movies": movies})
+    q = request.GET.get("q", "").strip()
+    cinema_id = request.GET.get("cinema", "").strip()
+
+    if q:
+        movies = movies.filter(title__icontains=q)
+    if cinema_id.isdigit():
+        movies = movies.filter(
+            session__hall__cinema_id=int(cinema_id),
+            session__start_time__gte=timezone.now(),
+        ).distinct()
+
+    context = {
+        "movies": movies,
+        "cinemas": Cinema.objects.all(),
+        "q": q,
+        "selected_cinema": int(cinema_id) if cinema_id.isdigit() else None,
+    }
+    return render(request, "kino/movie_list.html", context)
+
+
+def cinema_list(request):
+    cinemas = Cinema.objects.prefetch_related("hall_set")
+    return render(request, "kino/cinema_list.html", {"cinemas": cinemas})
 
 
 def movie_detail(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
-    sessions = movie.session_set.order_by("start_time")
+    sessions = (movie.session_set
+                .filter(start_time__gte=timezone.now())
+                .select_related("hall__cinema")
+                .order_by("start_time"))
     return render(request, "kino/movie_detail.html", {"movie": movie, "sessions": sessions})
 
 
@@ -38,7 +73,12 @@ def register(request):
 
 @login_required
 def session_seats(request, pk):
-    session = get_object_or_404(Session, pk=pk)
+    release_expired()
+    session = get_object_or_404(Session.objects.select_related("movie", "hall__cinema"), pk=pk)
+
+    if session.start_time < timezone.now():
+        messages.error(request, "Bu seans allaqachon boshlangan yoki o'tib ketgan.")
+        return redirect("movie_detail", pk=session.movie.pk)
 
     if request.method == "POST":
         bought = 0
@@ -54,7 +94,10 @@ def session_seats(request, pk):
             except IntegrityError:
                 messages.error(request, f"{row}-qator, {seat}-o'rin allaqachon band qilingan.")
         if bought:
-            messages.success(request, f"{bought} ta o'rin band qilindi. Endi to'lovni amalga oshiring.")
+            messages.success(
+                request,
+                f"{bought} ta o'rin {HOLD_MINUTES} daqiqaga band qilindi. Shu vaqt ichida to'lovni amalga oshiring.",
+            )
             return redirect("payment")
         return redirect("session_seats", pk=pk)
 
@@ -69,18 +112,33 @@ def session_seats(request, pk):
 
 @login_required
 def payment(request):
-    tickets = Ticket.objects.filter(user=request.user, is_paid=False).select_related("session__movie", "session__hall")
+    release_expired()
+    tickets = (Ticket.objects.filter(user=request.user, is_paid=False)
+               .select_related("session__movie", "session__hall__cinema")
+               .order_by("created_at"))
+
+    if request.method == "POST":
+        if tickets:
+            tickets.update(is_paid=True)
+            messages.success(request, "To'lov muvaffaqiyatli amalga oshirildi (test rejimi).")
+            return redirect("my_tickets")
+        messages.error(request, "Band qilish vaqti tugadi. O'rinlarni qaytadan tanlang.")
+        return redirect("movie_list")
+
     total = sum(t.session.price for t in tickets)
-    if request.method == "POST" and tickets:
-        tickets.update(is_paid=True)
-        messages.success(request, "To'lov muvaffaqiyatli amalga oshirildi (test rejimi).")
-        return redirect("my_tickets")
-    return render(request, "kino/payment.html", {"tickets": tickets, "total": total})
+    seconds_left = 0
+    if tickets:
+        deadline = tickets[0].created_at + timedelta(minutes=HOLD_MINUTES)
+        seconds_left = max(0, int((deadline - timezone.now()).total_seconds()))
+    return render(request, "kino/payment.html",
+                  {"tickets": tickets, "total": total, "seconds_left": seconds_left})
 
 
 @login_required
 def my_tickets(request):
-    tickets = Ticket.objects.filter(user=request.user).select_related("session__movie", "session__hall")
+    release_expired()
+    tickets = (Ticket.objects.filter(user=request.user)
+               .select_related("session__movie", "session__hall__cinema"))
     return render(request, "kino/my_tickets.html", {"tickets": tickets})
 
 
