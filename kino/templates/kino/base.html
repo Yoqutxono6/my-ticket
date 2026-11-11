@@ -16,28 +16,28 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root, [data-bs-theme="light"] {
-            --bg1: #fff7fb; --bg2: #fff3d6; --bg3: #ffe3ef;
-            --ink: #3a2a45; --muted: #6b5a75;
-            --heading: #d81b60; --link: #d81b60;
-            --accent: #ff4d8d; --accent-dark: #d81b60;
-            --card: #ffffff; --card-border: #ffd9e8;
-            --nav-bg: #ffe0ee; --nav-border: #ff8fb8;
-            --menu-bg: #fff7fb;
-            --hero1: #ffd1e3; --hero2: #fff0b8;
+            --bg1: #fff8f0; --bg2: #fff3e6; --bg3: #fdeef2;
+            --ink: #3a2a45; --muted: #5e4f6b;
+            --heading: #a8174a; --link: #a8174a;
+            --accent: #c2336b; --accent-dark: #a02558;
+            --card: #fffdfb; --card-border: #f3d9df;
+            --nav-bg: #ffefe0; --nav-border: #f2a7c0;
+            --menu-bg: #fff8f0;
+            --hero1: #ffe1ea; --hero2: #fff1c9;
             --b-genre-bg: #ffe9a8; --b-genre-fg: #5a4300;
             --b-dur-bg: #d8f1f7; --b-dur-fg: #0b4f5c;
         }
         [data-bs-theme="dark"] {
-            --bg1: #14142b; --bg2: #2b1d3a; --bg3: #3b1f4f;
-            --ink: #f4f1f7; --muted: #b9aecb;
+            --bg1: #1b1b2f; --bg2: #241b35; --bg3: #2b1d3a;
+            --ink: #e9e4f0; --muted: #b9aecb;
             --heading: #f2b134; --link: #f2b134;
-            --accent: #e0316a; --accent-dark: #c2255a;
-            --card: rgba(255, 255, 255, 0.07); --card-border: rgba(255, 255, 255, 0.14);
-            --nav-bg: #14142b; --nav-border: #f2b134;
+            --accent: #d6336c; --accent-dark: #b82a5c;
+            --card: rgba(255, 255, 255, 0.06); --card-border: rgba(255, 255, 255, 0.12);
+            --nav-bg: #1b1b2f; --nav-border: #f2b134;
             --menu-bg: #1b1b2f;
-            --hero1: rgba(224, 49, 106, .35); --hero2: rgba(91, 63, 140, .45);
+            --hero1: rgba(214, 51, 108, .30); --hero2: rgba(91, 63, 140, .40);
             --b-genre-bg: #f2b134; --b-genre-fg: #2b1d3a;
-            --b-dur-bg: rgba(127, 216, 230, .25); --b-dur-fg: #bfeaf2;
+            --b-dur-bg: rgba(127, 216, 230, .22); --b-dur-fg: #bfeaf2;
         }
         body { min-height: 100vh; color: var(--ink);
                background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 60%, var(--bg3) 100%) fixed; }
@@ -63,7 +63,7 @@
         .badge-dur { background: var(--b-dur-bg); color: var(--b-dur-fg); }
         .badge-age { background: var(--accent); color: #fff; }
         .movie-card { overflow: hidden; transition: transform .2s, box-shadow .2s; }
-        .movie-card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(255, 77, 141, .3); }
+        .movie-card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(168, 23, 74, .22); }
         .movie-banner { height: 120px; display: flex; align-items: center; justify-content: center;
                         font-size: 3.5rem; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
         .g1 { background: linear-gradient(135deg, #ff8fb8, #ffb84d); }
