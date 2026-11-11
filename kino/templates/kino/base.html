@@ -1,76 +1,122 @@
 <!DOCTYPE html>
-<html lang="uz" data-bs-theme="dark">
+<html lang="uz" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>my.ticket – Mening chiptam</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+    <script>
+    (function () {
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        document.documentElement.setAttribute('data-bs-theme', t);
+    })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body {
-            min-height: 100vh;
-            background: linear-gradient(160deg, #14142b 0%, #2b1d3a 60%, #3b1f4f 100%) fixed;
-            color: #f4f1f7;
+        :root, [data-bs-theme="light"] {
+            --bg1: #fff7fb; --bg2: #fff3d6; --bg3: #ffe3ef;
+            --ink: #3a2a45; --muted: #6b5a75;
+            --heading: #d81b60; --link: #d81b60;
+            --accent: #ff4d8d; --accent-dark: #d81b60;
+            --card: #ffffff; --card-border: #ffd9e8;
+            --nav-bg: #ffe0ee; --nav-border: #ff8fb8;
+            --menu-bg: #fff7fb;
+            --hero1: #ffd1e3; --hero2: #fff0b8;
+            --b-genre-bg: #ffe9a8; --b-genre-fg: #5a4300;
+            --b-dur-bg: #d8f1f7; --b-dur-fg: #0b4f5c;
         }
-        .navbar { background: rgba(20, 20, 43, 0.92) !important; border-bottom: 2px solid #f2b134; }
-        .navbar-brand .dot { color: #f2b134; }
-        .offcanvas { background: #1b1b2f !important; }
-        .card, .list-group-item { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.12); }
-        .btn-danger { background: #c8102e; border-color: #c8102e; }
-        .btn-danger:hover { background: #a00d25; border-color: #a00d25; }
-        .gold { color: #f2b134; }
-        h2, h3, h4 { color: #f2b134; }
+        [data-bs-theme="dark"] {
+            --bg1: #14142b; --bg2: #2b1d3a; --bg3: #3b1f4f;
+            --ink: #f4f1f7; --muted: #b9aecb;
+            --heading: #f2b134; --link: #f2b134;
+            --accent: #e0316a; --accent-dark: #c2255a;
+            --card: rgba(255, 255, 255, 0.07); --card-border: rgba(255, 255, 255, 0.14);
+            --nav-bg: #14142b; --nav-border: #f2b134;
+            --menu-bg: #1b1b2f;
+            --hero1: rgba(224, 49, 106, .35); --hero2: rgba(91, 63, 140, .45);
+            --b-genre-bg: #f2b134; --b-genre-fg: #2b1d3a;
+            --b-dur-bg: rgba(127, 216, 230, .25); --b-dur-fg: #bfeaf2;
+        }
+        body { min-height: 100vh; color: var(--ink);
+               background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 60%, var(--bg3) 100%) fixed; }
+        a { color: var(--link); }
+        h2, h3, h4 { color: var(--heading); }
+        .text-secondary { color: var(--muted) !important; }
+        .navbar { background: var(--nav-bg); border-bottom: 3px solid var(--nav-border); }
+        .navbar-brand { color: var(--ink) !important; font-size: 1.35rem; }
+        .navbar-brand .dot { color: var(--accent); }
+        .navbar .username { color: var(--ink); }
+        .btn-menu, .btn-theme { background: var(--card); border: 1px solid var(--card-border); color: var(--ink); }
+        .btn-menu:hover, .btn-theme:hover { background: var(--card-border); color: var(--ink); }
+        .offcanvas { background: var(--menu-bg) !important; color: var(--ink); }
+        .offcanvas .list-group-item { background: transparent; color: var(--ink); border-color: var(--card-border); font-weight: 500; }
+        .offcanvas .list-group-item:hover { background: var(--card-border); color: var(--heading); }
+        .card, .list-group-item { background: var(--card); border-color: var(--card-border); color: var(--ink); }
+        .card { box-shadow: 0 4px 14px rgba(58, 42, 69, .10); }
+        .btn-danger { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-danger:hover, .btn-danger:focus { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+        .btn-outline-dark { border-color: var(--ink); color: var(--ink); }
+        .btn-outline-dark:hover { background: var(--ink); color: var(--bg1); }
+        .badge-genre { background: var(--b-genre-bg); color: var(--b-genre-fg); }
+        .badge-dur { background: var(--b-dur-bg); color: var(--b-dur-fg); }
+        .badge-age { background: var(--accent); color: #fff; }
         .movie-card { overflow: hidden; transition: transform .2s, box-shadow .2s; }
-        .movie-card:hover { transform: translateY(-6px); box-shadow: 0 10px 28px rgba(242, 177, 52, 0.25); }
+        .movie-card:hover { transform: translateY(-6px); box-shadow: 0 12px 28px rgba(255, 77, 141, .3); }
         .movie-banner { height: 120px; display: flex; align-items: center; justify-content: center;
-                        font-size: 3.5rem; font-weight: 700; color: rgba(255, 255, 255, 0.9); }
-        .g1 { background: linear-gradient(135deg, #c8102e, #5b3f8c); }
-        .g2 { background: linear-gradient(135deg, #3a7d8c, #2b1d3a); }
-        .g3 { background: linear-gradient(135deg, #f2b134, #c8102e); }
-        .g4 { background: linear-gradient(135deg, #5b3f8c, #2e7d4f); }
+                        font-size: 3.5rem; font-weight: 700; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+        .g1 { background: linear-gradient(135deg, #ff8fb8, #ffb84d); }
+        .g2 { background: linear-gradient(135deg, #5fc7d9, #9b84f0); }
+        .g3 { background: linear-gradient(135deg, #ff9a5c, #ff5c97); }
+        .g4 { background: linear-gradient(135deg, #5fd08f, #f2c94c); }
+        [data-bs-theme="dark"] .g1 { background: linear-gradient(135deg, #c8102e, #5b3f8c); }
+        [data-bs-theme="dark"] .g2 { background: linear-gradient(135deg, #3a7d8c, #2b1d3a); }
+        [data-bs-theme="dark"] .g3 { background: linear-gradient(135deg, #b8801c, #c8102e); }
+        [data-bs-theme="dark"] .g4 { background: linear-gradient(135deg, #5b3f8c, #2e7d4f); }
         .hero { padding: 2rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem;
-                background: linear-gradient(135deg, rgba(200, 16, 46, .35), rgba(91, 63, 140, .35)); }
+                background: linear-gradient(135deg, var(--hero1), var(--hero2)); border: 1px solid var(--card-border); }
+        .hero p { color: var(--muted); }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-dark mb-4">
+<nav class="navbar mb-4">
     <div class="container-fluid px-3">
         <div class="d-flex align-items-center gap-3">
-            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas"
-                    data-bs-target="#sideMenu" aria-controls="sideMenu" aria-label="Menyu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <button class="btn btn-menu" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#sideMenu" aria-controls="sideMenu" aria-label="Menyu">☰</button>
             <a class="navbar-brand fw-bold m-0" href="{% url 'movie_list' %}">🎟️ my<span class="dot">.</span>ticket</a>
         </div>
         <div class="d-flex align-items-center gap-2">
+            <button type="button" id="themeBtn" class="btn btn-theme btn-sm" aria-label="Rejimni almashtirish">🌙</button>
             {% if user.is_authenticated %}
-                <span class="text-white-50 small d-none d-md-inline">{{ user.username }}</span>
+                <span class="username small d-none d-md-inline fw-semibold">{{ user.username }}</span>
             {% else %}
-                <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Kirish</a>
+                <a class="btn btn-outline-dark btn-sm" href="{% url 'login' %}">Kirish</a>
                 <a class="btn btn-danger btn-sm d-none d-sm-inline-block" href="{% url 'register' %}">Ro'yxatdan o'tish</a>
             {% endif %}
         </div>
     </div>
 </nav>
 
-<div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="sideMenu" aria-labelledby="sideMenuLabel">
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sideMenu" aria-labelledby="sideMenuLabel">
     <div class="offcanvas-header">
-        <h5 class="offcanvas-title fw-bold" id="sideMenuLabel">🎟️ my<span class="gold">.</span>ticket</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Yopish"></button>
+        <h5 class="offcanvas-title fw-bold" id="sideMenuLabel">🎟️ my<span style="color:var(--accent)">.</span>ticket</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Yopish"></button>
     </div>
     <div class="offcanvas-body">
         <div class="list-group list-group-flush">
-            <a class="list-group-item list-group-item-action text-bg-dark" href="{% url 'movie_list' %}">🎬 Afisha</a>
-            <a class="list-group-item list-group-item-action text-bg-dark" href="{% url 'cinema_list' %}">🏢 Kinoteatrlar</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'movie_list' %}">🎬 Afisha</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'cinema_list' %}">🏢 Kinoteatrlar</a>
             {% if user.is_authenticated %}
-                <a class="list-group-item list-group-item-action text-bg-dark" href="{% url 'my_tickets' %}">🎫 Mening chiptalarim</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'my_tickets' %}">🎫 Mening chiptalarim</a>
                 {% if user.is_staff %}
-                    <a class="list-group-item list-group-item-action text-bg-dark" href="/admin/">⚙️ Admin panel</a>
+                    <a class="list-group-item list-group-item-action" href="/admin/">⚙️ Admin panel</a>
                 {% endif %}
             {% else %}
-                <a class="list-group-item list-group-item-action text-bg-dark" href="{% url 'login' %}">Kirish</a>
-                <a class="list-group-item list-group-item-action text-bg-dark" href="{% url 'register' %}">Ro'yxatdan o'tish</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'login' %}">Kirish</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'register' %}">Ro'yxatdan o'tish</a>
             {% endif %}
         </div>
         {% if user.is_authenticated %}
@@ -90,5 +136,19 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    function paint() { btn.textContent = root.getAttribute('data-bs-theme') === 'dark' ? '☀️' : '🌙'; }
+    paint();
+    btn.addEventListener('click', function () {
+        var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-bs-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        paint();
+    });
+})();
+</script>
 </body>
 </html>
