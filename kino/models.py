@@ -64,6 +64,8 @@ class Ticket(models.Model):
     seat = models.PositiveIntegerField("O'rin")
     is_paid = models.BooleanField("To'langan", default=False)
     code = models.UUIDField(default=uuid.uuid4, editable=False, db_index=True)
+    is_used = models.BooleanField("Ishlatilgan", default=False)
+    used_at = models.DateTimeField("Ishlatilgan vaqti", null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
