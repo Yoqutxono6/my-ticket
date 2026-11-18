@@ -1,0 +1,139 @@
+[
+{
+  "model": "kino.cinema",
+  "pk": 1,
+  "fields": {
+    "name": "Magic cinema",
+    "address": "Toshkent, Chilonzor tumani",
+    "phone": "",
+    "history": "",
+    "latitude": null,
+    "longitude": null,
+    "map_url": ""
+  }
+},
+{
+  "model": "kino.cinema",
+  "pk": 2,
+  "fields": {
+    "name": "Chaplin",
+    "address": "Toshkent, Yunusobod tumani",
+    "phone": "",
+    "history": "",
+    "latitude": null,
+    "longitude": null,
+    "map_url": ""
+  }
+},
+{
+  "model": "kino.cinema",
+  "pk": 3,
+  "fields": {
+    "name": "Kinomir",
+    "address": "Toshkent, Mirzo Ulug'bek tumani",
+    "phone": "",
+    "history": "",
+    "latitude": null,
+    "longitude": null,
+    "map_url": ""
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 1,
+  "fields": {
+    "title": "Avatar",
+    "category": "movie",
+    "description": "Qiziqarli film.",
+    "genre": "Fantastika",
+    "duration": 150,
+    "age_limit": 12,
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 2,
+  "fields": {
+    "title": "Interstellar",
+    "category": "movie",
+    "description": "Olimlar guruhi insoniyat uchun yangi sayyora izlab, qurt teshigi orqali boshqa galaktikaga yo`l oladi.",
+    "genre": "Fantastika",
+    "duration": 169,
+    "age_limit": 0,
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 3,
+  "fields": {
+    "title": "Mehrli ayiqchalar",
+    "category": "movie",
+    "description": "Ikki do`st ayiqcha o`rmondagi sirli xazinani topish uchun sarguzasht safariga chiqadi.",
+    "genre": "Multfilm",
+    "duration": 95,
+    "age_limit": 0,
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
+  }
+},
+{
+  "model": "kino.hall",
+  "pk": 1,
+  "fields": {
+    "cinema": null,
+    "name": "1 - zal",
+    "rows": 8,
+    "seats_per_row": 20
+  }
+},
+{
+  "model": "kino.hall",
+  "pk": 2,
+  "fields": {
+    "cinema": 1,
+    "name": "1 - zal",
+    "rows": 8,
+    "seats_per_row": 20
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 1,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-10-29T12:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 2,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-10-30T11:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 3,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-10-31T10:00:00Z",
+    "price": 40000
+  }
+}
+]
