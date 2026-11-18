@@ -1,42 +1,49 @@
 {% extends "kino/base.html" %}
 {% block content %}
-<h2 class="mb-4">To'lov</h2>
-{% if tickets %}
-<div class="alert alert-warning d-flex justify-content-between align-items-center">
-    <span>O'rinlar band qilingan. To'lash uchun qolgan vaqt:</span>
-    <strong id="timer" data-seconds="{{ seconds_left }}" class="fs-5">--:--</strong>
-</div>
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <h2 class="mb-4 text-center">To'lov qilish</h2>
 
-<div class="list-group mb-3">
-    {% for t in tickets %}
-    <div class="list-group-item d-flex justify-content-between">
-        <span><strong>{{ t.session.movie.title }}</strong> · {{ t.session.hall.cinema.name|default:"" }} {{ t.session.hall.name }}<br>
-        {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.row }}-qator, {{ t.seat }}-o'rin</span>
-        <span>{{ t.session.price }} so'm</span>
+    {% if tickets %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body bg-light rounded">
+        <h5 class="text-center mb-3">Buyurtma ma'lumotlari</h5>
+        {% for t in tickets %}
+        <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+          <span>{{ t.session.movie.title }} ({{ t.row }}-qator, {{ t.seat }}-o'rin)</span>
+          <strong>{{ t.session.price }} so'm</strong>
+        </div>
+        {% endfor %}
+        <div class="d-flex justify-content-between mt-3">
+          <span class="fs-5">Jami to'lov:</span>
+          <span class="fs-5 fw-bold text-success">{{ total }} so'm</span>
+        </div>
+      </div>
     </div>
-    {% endfor %}
-</div>
-<h4>Jami: {{ total }} so'm</h4>
-<p class="text-muted small">Bu test rejimi: haqiqiy pul yechilmaydi.</p>
-<form method="post">
-    {% csrf_token %}
-    <button class="btn btn-success">To'lash (test)</button>
-</form>
 
-<script>
-var timer = document.getElementById('timer');
-var left = parseInt(timer.dataset.seconds, 10);
-function tick() {
-    if (left <= 0) { window.location.reload(); return; }
-    var m = String(Math.floor(left / 60)).padStart(2, '0');
-    var s = String(left % 60).padStart(2, '0');
-    timer.textContent = m + ':' + s;
-    left -= 1;
-}
-tick();
-setInterval(tick, 1000);
-</script>
-{% else %}
-<p>To'lanishi kerak bo'lgan chipta yo'q.</p>
-{% endif %}
+    <div class="card shadow border-0">
+      <div class="card-body p-4">
+        <h5 class="mb-4 text-center">Karta ma'lumotlarini kiriting</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Karta raqami</label>
+            <input type="text" class="form-control form-control-lg" placeholder="8600 1234 5678 9012" maxlength="19" required>
+          </div>
+          <div class="row mb-4">
+            <div class="col-6">
+              <label class="form-label">Amal qilish muddati</label>
+              <input type="text" class="form-control form-control-lg" placeholder="00/00" maxlength="5" required>
+            </div>
+          </div>
+          <button class="btn btn-success btn-lg w-100 fw-bold">To'lash</button>
+        </form>
+      </div>
+    </div>
+    <p class="text-center text-muted small mt-3">Bu loyiha himoyasi uchun test to'lov tizimi. Haqiqiy pul yechilmaydi.</p>
+    {% else %}
+    <div class="alert alert-info text-center">To'lanishi kerak bo'lgan chipta yo'q.</div>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
