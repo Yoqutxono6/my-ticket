@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from .models import Cinema, Movie, Session, Ticket
 
-HOLD_MINUTES = 1  # to'lanmagan o'rin necha daqiqa band turadi
+HOLD_MINUTES = 10  # to'lanmagan o'rin necha daqiqa band turadi
 
 
 def release_expired():
@@ -24,9 +24,11 @@ def release_expired():
 
 
 def movie_list(request):
-    movies = Movie.objects.all()
+    movies = Movie.objects.filter(is_archived=False)
+
     q = request.GET.get("q", "").strip()
     cinema_id = request.GET.get("cinema", "").strip()
+    category = request.GET.get("category", "").strip()  # Toifa filtri
 
     if q:
         movies = movies.filter(title__icontains=q)
@@ -35,6 +37,8 @@ def movie_list(request):
             session__hall__cinema_id=int(cinema_id),
             session__start_time__gte=timezone.now(),
         ).distinct()
+    if category:
+        movies = movies.filter(category=category)  # Toifa bo'yicha saralash
 
     context = {
         "movies": movies,
@@ -43,8 +47,6 @@ def movie_list(request):
         "selected_cinema": int(cinema_id) if cinema_id.isdigit() else None,
     }
     return render(request, "kino/movie_list.html", context)
-
-
 def cinema_list(request):
     cinemas = Cinema.objects.prefetch_related("hall_set")
     return render(request, "kino/cinema_list.html", {"cinemas": cinemas})
@@ -52,11 +54,20 @@ def cinema_list(request):
 
 def movie_detail(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
+    now = timezone.now()
     sessions = (movie.session_set
-                .filter(start_time__gte=timezone.now())
+                .filter(start_time__gte=now)
                 .select_related("hall__cinema")
                 .order_by("start_time"))
-    return render(request, "kino/movie_detail.html", {"movie": movie, "sessions": sessions})
+    past_sessions = (movie.session_set
+                     .filter(start_time__lt=now)
+                     .select_related("hall__cinema")
+                     .order_by("-start_time")[:10])
+    return render(request, "kino/movie_detail.html", {
+        "movie": movie,
+        "sessions": sessions,
+        "past_sessions": past_sessions,
+    })
 
 
 def register(request):
@@ -154,5 +165,15 @@ def ticket_qr(request, code):
 
 @user_passes_test(lambda u: u.is_staff)
 def verify_ticket(request, code):
-    ticket = get_object_or_404(Ticket, code=code)
+    ticket = get_object_or_404(
+        Ticket.objects.select_related("session__movie", "session__hall__cinema", "user"),
+        code=code,
+    )
+    if request.method == "POST":
+        if ticket.is_paid and not ticket.is_used:
+            ticket.is_used = True
+            ticket.used_at = timezone.now()
+            ticket.save(update_fields=["is_used", "used_at"])
+            messages.success(request, "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi.")
+        return redirect("verify_ticket", code=ticket.code)
     return render(request, "kino/verify.html", {"ticket": ticket})

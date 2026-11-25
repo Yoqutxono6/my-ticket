@@ -2,14 +2,14 @@
 {% block content %}
 <div class="hero">
     <h2 class="mb-1">Bugun kinoga boramizmi?</h2>
-    <p class="mb-0">my.ticket – kino chiptalari bir joyda</p>
+    <p class="mb-0">my.ticket – kino, konsert va tadbirlar chiptalari bir joyda</p>
 </div>
 
 <form method="get" class="row g-2 mb-4">
-    <div class="col-12 col-md-5">
-        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Film nomini qidiring...">
+    <div class="col-12 col-md-4">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nomini qidiring...">
     </div>
-    <div class="col-8 col-md-4">
+    <div class="col-6 col-md-3">
         <select name="cinema" class="form-select">
             <option value="">Barcha kinoteatrlar</option>
             {% for c in cinemas %}
@@ -17,7 +17,15 @@
             {% endfor %}
         </select>
     </div>
-    <div class="col-4 col-md-3 d-flex gap-2">
+    <div class="col-6 col-md-2">
+        <select name="cat" class="form-select">
+            <option value="">Hammasi</option>
+            {% for key, label in categories %}
+            <option value="{{ key }}" {% if key == selected_cat %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
         <button class="btn btn-danger flex-fill">Qidirish</button>
         <a href="{% url 'movie_list' %}" class="btn btn-outline-dark">Tozalash</a>
     </div>
@@ -31,10 +39,11 @@
             <div class="card-body">
                 <h5 class="card-title">{{ movie.title }}</h5>
                 <p class="mb-2">
-                    <span class="badge badge-genre">{{ movie.genre }}</span>
+                    <span class="badge badge-genre">{{ movie.get_category_display }}</span>
                     <span class="badge badge-dur">{{ movie.duration }} daqiqa</span>
                     <span class="badge badge-age">{{ movie.age_limit }}+</span>
                 </p>
+                <p class="text-secondary small mb-2">{{ movie.genre }}</p>
                 <p class="card-text text-secondary">{{ movie.description|truncatechars:110 }}</p>
                 <a href="{% url 'movie_detail' movie.pk %}" class="btn btn-danger">Seanslarni ko'rish</a>
             </div>
