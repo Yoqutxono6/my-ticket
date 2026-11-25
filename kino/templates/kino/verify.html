@@ -1,13 +1,37 @@
 {% extends "kino/base.html" %}
 {% block content %}
-<h2>Chiptani tekshirish</h2>
-{% if ticket.is_paid %}
-    <div class="alert alert-success">CHIPTA YAROQLI (to'langan)</div>
+<h2 class="mb-3">Chiptani tekshirish</h2>
+
+{% if not ticket.is_paid %}
+    <div class="alert alert-danger fs-5">CHIPTA TO'LANMAGAN. Kirishga ruxsat berilmaydi.</div>
+{% elif ticket.is_used %}
+    <div class="alert alert-warning fs-5">
+        CHIPTA ALLAQACHON ISHLATILGAN<br>
+        <small>{{ ticket.used_at|date:"d.m.Y H:i" }}</small>
+    </div>
+{% elif not is_today %}
+    <div class="alert alert-warning fs-5">
+        BOSHQA KUNGI SEANS<br>
+        <small>Chipta {{ ticket.session.start_time|date:"d.m.Y" }} kuni uchun</small>
+    </div>
 {% else %}
-    <div class="alert alert-danger">CHIPTA TO'LANMAGAN</div>
+    <div class="alert alert-success fs-5">CHIPTA YAROQLI</div>
 {% endif %}
-<p><strong>{{ ticket.session.movie.title }}</strong><br>
-{{ ticket.session.start_time|date:"d.m.Y H:i" }} · {{ ticket.session.hall.name }}<br>
-{{ ticket.row }}-qator, {{ ticket.seat }}-o'rin<br>
-Egasi: {{ ticket.user.username }}</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">{{ ticket.session.movie.title }}</h5>
+        <p class="mb-1">{{ ticket.session.hall.cinema.name|default:"" }} · {{ ticket.session.hall.name }}</p>
+        <p class="mb-1">{{ ticket.session.start_time|date:"d.m.Y H:i" }}</p>
+        <p class="mb-1"><strong>{{ ticket.row }}-qator, {{ ticket.seat }}-o'rin</strong> · {{ ticket.price }} so'm</p>
+        <p class="mb-0 text-secondary">Egasi: {{ ticket.user.username }}</p>
+    </div>
+</div>
+
+{% if ticket.is_paid and not ticket.is_used and is_today %}
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger btn-lg w-100">Kirishga ruxsat</button>
+</form>
+{% endif %}
 {% endblock %}

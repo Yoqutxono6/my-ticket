@@ -23,12 +23,19 @@ def release_expired():
     Ticket.objects.filter(is_paid=False, created_at__lt=limit).delete()
 
 
+def is_controller(user):
+    """Chiptani tekshirish huquqi: admin yoki "Kontrolyor" guruhi a'zosi."""
+    return user.is_authenticated and (
+        user.is_staff or user.groups.filter(name="Kontrolyor").exists()
+    )
+
+
 def movie_list(request):
     movies = Movie.objects.filter(is_archived=False)
 
     q = request.GET.get("q", "").strip()
     cinema_id = request.GET.get("cinema", "").strip()
-    category = request.GET.get("category", "").strip()  # Toifa filtri
+    cat = request.GET.get("cat", "").strip()
 
     if q:
         movies = movies.filter(title__icontains=q)
@@ -37,16 +44,20 @@ def movie_list(request):
             session__hall__cinema_id=int(cinema_id),
             session__start_time__gte=timezone.now(),
         ).distinct()
-    if category:
-        movies = movies.filter(category=category)  # Toifa bo'yicha saralash
+    if cat in dict(Movie.CATEGORY_CHOICES):
+        movies = movies.filter(category=cat)
 
     context = {
         "movies": movies,
         "cinemas": Cinema.objects.all(),
+        "categories": Movie.CATEGORY_CHOICES,
         "q": q,
         "selected_cinema": int(cinema_id) if cinema_id.isdigit() else None,
+        "selected_cat": cat,
     }
     return render(request, "kino/movie_list.html", context)
+
+
 def cinema_list(request):
     cinemas = Cinema.objects.prefetch_related("hall_set")
     return render(request, "kino/cinema_list.html", {"cinemas": cinemas})
@@ -82,6 +93,18 @@ def register(request):
     return render(request, "registration/register.html", {"form": form})
 
 
+def parse_seat(item, hall):
+    """'3-5' ko'rinishidagi qiymatni (qator, o'rin) ga aylantiradi.
+    Noto'g'ri yoki zalda yo'q o'rin bo'lsa None qaytaradi."""
+    parts = item.split("-")
+    if len(parts) != 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        return None
+    row, seat = int(parts[0]), int(parts[1])
+    if 1 <= row <= hall.rows and 1 <= seat <= hall.seats_per_row:
+        return row, seat
+    return None
+
+
 @login_required
 def session_seats(request, pk):
     release_expired()
@@ -94,12 +117,16 @@ def session_seats(request, pk):
     if request.method == "POST":
         bought = 0
         for item in request.POST.getlist("seats"):
-            row, seat = item.split("-")
+            place = parse_seat(item, session.hall)
+            if place is None:
+                messages.error(request, "Noto'g'ri o'rin tanlandi.")
+                continue
+            row, seat = place
             try:
                 with transaction.atomic():
                     Ticket.objects.create(
                         user=request.user, session=session,
-                        row=int(row), seat=int(seat),
+                        row=row, seat=seat, price=session.price,
                     )
                 bought += 1
             except IntegrityError:
@@ -136,7 +163,7 @@ def payment(request):
         messages.error(request, "Band qilish vaqti tugadi. O'rinlarni qaytadan tanlang.")
         return redirect("movie_list")
 
-    total = sum(t.session.price for t in tickets)
+    total = sum(t.price for t in tickets)
     seconds_left = 0
     if tickets:
         deadline = tickets[0].created_at + timedelta(minutes=HOLD_MINUTES)
@@ -149,7 +176,8 @@ def payment(request):
 def my_tickets(request):
     release_expired()
     tickets = (Ticket.objects.filter(user=request.user)
-               .select_related("session__movie", "session__hall__cinema"))
+               .select_related("session__movie", "session__hall__cinema")
+               .order_by("-created_at"))
     return render(request, "kino/my_tickets.html", {"tickets": tickets})
 
 
@@ -163,17 +191,27 @@ def ticket_qr(request, code):
     return HttpResponse(buf.getvalue(), content_type="image/png")
 
 
-@user_passes_test(lambda u: u.is_staff)
+@user_passes_test(is_controller)
 def verify_ticket(request, code):
     ticket = get_object_or_404(
         Ticket.objects.select_related("session__movie", "session__hall__cinema", "user"),
         code=code,
     )
+    # Chipta faqat seans kuni ishlatiladi
+    is_today = timezone.localdate(ticket.session.start_time) == timezone.localdate()
+
     if request.method == "POST":
-        if ticket.is_paid and not ticket.is_used:
+        if not ticket.is_paid:
+            messages.error(request, "Chipta to'lanmagan. Kirishga ruxsat berilmaydi.")
+        elif ticket.is_used:
+            messages.error(request, "Bu chipta allaqachon ishlatilgan.")
+        elif not is_today:
+            messages.error(request, "Bu chipta boshqa kungi seans uchun. Kirishga ruxsat berilmaydi.")
+        else:
             ticket.is_used = True
             ticket.used_at = timezone.now()
             ticket.save(update_fields=["is_used", "used_at"])
             messages.success(request, "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi.")
         return redirect("verify_ticket", code=ticket.code)
-    return render(request, "kino/verify.html", {"ticket": ticket})
+
+    return render(request, "kino/verify.html", {"ticket": ticket, "is_today": is_today})
