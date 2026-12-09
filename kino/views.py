@@ -55,6 +55,43 @@ def date_strip(selected, days=14):
     return strip
 
 
+def upcoming_sessions():
+    """Kelgusi seanslar: har biri uchun sotilgan chiptalar soni (sold) bilan."""
+    return (Session.objects.filter(start_time__gte=timezone.now())
+            .select_related("hall__cinema")
+            .annotate(sold=Count("ticket"))
+            .order_by("start_time"))
+
+
+def is_full(session):
+    return session.sold >= session.hall.rows * session.hall.seats_per_row
+
+
+def date_label(dt, with_time=True):
+    t = timezone.localtime(dt)
+    text = f"{t.day} {UZ_MONTHS[t.month - 1]}"
+    return f"{text}, {t:%H:%M}" if with_time else text
+
+
+def movie_cards(movies):
+    """Afisha kartochkasi uchun: eng yaqin seans, eng arzon narx, joylar soni, sotilganmi.
+    movies ro'yxatidagi har bir filmda .upcoming (kelgusi seanslar) bo'lishi kerak."""
+    cards = []
+    for movie in movies:
+        sessions = movie.upcoming
+        movie.next_session = sessions[0] if sessions else None
+        if movie.next_session:
+            movie.next_label = date_label(movie.next_session.start_time)
+        movie.min_price = min((s.price for s in sessions), default=None)
+        movie.cinema_count = len({s.hall.cinema_id for s in sessions})
+        movie.sold_out = bool(sessions) and all(is_full(s) for s in sessions)
+        cards.append(movie)
+    # Seansi bor filmlar oldinda, eng yaqin seans bo'yicha
+    cards.sort(key=lambda m: (m.next_session is None,
+                              m.next_session.start_time if m.next_session else timezone.now()))
+    return cards
+
+
 def movie_list(request):
     q = request.GET.get("q", "").strip()
     cinema_id = request.GET.get("cinema", "").strip()
@@ -69,10 +106,7 @@ def movie_list(request):
         selected_date = None
 
     # Kelgusi seanslar: har bir film kartochkasi uchun narx, sana va joy shulardan olinadi
-    upcoming = (Session.objects.filter(start_time__gte=timezone.now())
-                .select_related("hall__cinema")
-                .annotate(sold=Count("ticket"))
-                .order_by("start_time"))
+    upcoming = upcoming_sessions()
     if cinema_id.isdigit():
         upcoming = upcoming.filter(hall__cinema_id=int(cinema_id))
     if selected_date:
@@ -87,21 +121,7 @@ def movie_list(request):
         movies = movies.filter(session__in=upcoming).distinct()
     movies = movies.prefetch_related(Prefetch("session_set", queryset=upcoming, to_attr="upcoming"))
 
-    cards = []
-    for movie in movies:
-        sessions = movie.upcoming
-        movie.next_session = sessions[0] if sessions else None
-        if movie.next_session:
-            t = timezone.localtime(movie.next_session.start_time)
-            movie.next_label = f"{t.day} {UZ_MONTHS[t.month - 1]}, {t:%H:%M}"
-        movie.min_price = min((s.price for s in sessions), default=None)
-        movie.cinema_count = len({s.hall.cinema_id for s in sessions})
-        movie.sold_out = bool(sessions) and all(
-            s.sold >= s.hall.rows * s.hall.seats_per_row for s in sessions)
-        cards.append(movie)
-    # Seansi bor filmlar oldinda, eng yaqin seans bo'yicha
-    cards.sort(key=lambda m: (m.next_session is None,
-                              m.next_session.start_time if m.next_session else timezone.now()))
+    cards = movie_cards(movies)
 
     context = {
         "movies": cards,
@@ -121,21 +141,60 @@ def cinema_list(request):
     return render(request, "kino/cinema_list.html", {"cinemas": cinemas})
 
 
+UZ_WEEKDAYS_FULL = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]
+
+
+def map_link(cinema):
+    if cinema.map_url:
+        return cinema.map_url
+    if cinema.latitude is not None and cinema.longitude is not None:
+        return f"https://www.google.com/maps/search/?api=1&query={cinema.latitude},{cinema.longitude}"
+    return ""
+
+
 def movie_detail(request, pk):
     movie = get_object_or_404(Movie, pk=pk)
-    now = timezone.now()
-    sessions = (movie.session_set
-                .filter(start_time__gte=now)
-                .select_related("hall__cinema")
-                .order_by("start_time"))
-    past_sessions = (movie.session_set
-                     .filter(start_time__lt=now)
-                     .select_related("hall__cinema")
-                     .order_by("-start_time")[:10])
+    sessions = list(upcoming_sessions().filter(movie=movie))
+    for s in sessions:
+        s.full = is_full(s)
+
+    # Seanslarni kunlar bo'yicha guruhlash
+    days = []
+    for s in sessions:
+        d = timezone.localtime(s.start_time).date()
+        if not days or days[-1]["date"] != d:
+            days.append({"date": d,
+                         "label": f"{d.day} {UZ_MONTHS[d.month - 1]}, {UZ_WEEKDAYS_FULL[d.weekday()]}",
+                         "sessions": []})
+        days[-1]["sessions"].append(s)
+
+    # Tadbir o'tadigan joylar (manzil, telefon, xarita)
+    venues = []
+    for s in sessions:
+        c = s.hall.cinema
+        if c and c not in venues:
+            c.map = map_link(c)
+            venues.append(c)
+
+    prices = [s.price for s in sessions]
+    past_sessions = (movie.session_set.filter(start_time__lt=timezone.now())
+                     .select_related("hall__cinema").order_by("-start_time")[:10])
+
+    # O'xshash tadbirlar: shu turkumdagi boshqa tadbirlar
+    similar = (Movie.objects.filter(category=movie.category, is_archived=False)
+               .exclude(pk=movie.pk)
+               .prefetch_related(Prefetch("session_set", queryset=upcoming_sessions(), to_attr="upcoming")))
+    similar = [m for m in movie_cards(similar) if m.next_session][:4]
+
     return render(request, "kino/movie_detail.html", {
         "movie": movie,
-        "sessions": sessions,
+        "days": days,
+        "session_count": len(sessions),
+        "min_price": min(prices) if prices else None,
+        "max_price": max(prices) if prices else None,
+        "venues": venues,
         "past_sessions": past_sessions,
+        "similar": similar,
     })
 
 

@@ -163,3 +163,29 @@ class AfishaTests(KinoTestBase):
                                       price=40000, is_paid=True)
         response = self.client.get(reverse("movie_list"))
         self.assertContains(response, "Chiptalar tugagan")
+
+
+class EventPageTests(KinoTestBase):
+    def test_narx_oraligi_va_seanslar_soni(self):
+        Session.objects.create(movie=self.movie, hall=self.hall,
+                               start_time=timezone.now() + timedelta(days=1), price=60000)
+        response = self.client.get(reverse("movie_detail", args=[self.movie.pk]))
+        self.assertContains(response, "2 ta seans")
+        self.assertContains(response, "40 000 – 60 000 so'm")
+
+    def test_joy_bloki_va_xarita(self):
+        cinema = self.hall.cinema
+        cinema.address = "Toshkent, Chilonzor"
+        cinema.latitude, cinema.longitude = 41.28, 69.20
+        cinema.save()
+        response = self.client.get(reverse("movie_detail", args=[self.movie.pk]))
+        self.assertContains(response, "Toshkent, Chilonzor")
+        self.assertContains(response, "google.com/maps/search/?api=1&amp;query=41.28,69.2")
+
+    def test_oxshash_tadbirlar(self):
+        other = Movie.objects.create(title="Ikkinchi drama", genre="Drama", duration=90)
+        Session.objects.create(movie=other, hall=self.hall,
+                               start_time=timezone.now() + timedelta(days=2), price=30000)
+        response = self.client.get(reverse("movie_detail", args=[self.movie.pk]))
+        self.assertContains(response, "O'xshash tadbirlar")
+        self.assertContains(response, "Ikkinchi drama")

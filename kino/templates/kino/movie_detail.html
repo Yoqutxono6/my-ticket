@@ -1,62 +1,157 @@
 {% extends "kino/base.html" %}
 {% block content %}
-<a href="{% url 'movie_list' %}" class="btn btn-link mb-3 px-0">← Afishaga qaytish</a>
+{% include "kino/_card_styles.html" %}
+<style>
+  .event-hero { border-radius: 1.25rem; overflow: hidden; position: relative; color: #fff;
+                background: linear-gradient(135deg, #2b1d3a, #a8174a); }
+  .event-hero .bg { position: absolute; inset: 0; background-size: cover; background-position: center;
+                    filter: blur(28px) brightness(.45); transform: scale(1.2); }
+  .event-hero .inner { position: relative; display: flex; gap: 2rem; padding: 2rem; align-items: center; }
+  .event-hero .poster { width: 240px; flex: 0 0 auto; border-radius: .9rem; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+  .event-hero h1 { font-weight: 700; }
+  .info-pill { display: inline-flex; align-items: center; gap: .35rem; background: rgba(255,255,255,.14);
+               border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: .3rem .8rem; font-size: .9rem; }
+  .btn-buy { background: #ffcf33; color: #2b1d3a; font-weight: 700; border: 0; padding: .7rem 1.8rem; border-radius: 999px; }
+  .btn-buy:hover { background: #ffd95c; color: #2b1d3a; }
+  .session-card { display: block; text-decoration: none; color: var(--ink); background: var(--card);
+                  border: 1px solid var(--card-border); border-radius: .9rem; padding: .8rem 1rem; height: 100%; transition: border-color .15s, transform .15s; }
+  a.session-card:hover { border-color: var(--accent); transform: translateY(-2px); color: var(--ink); }
+  .session-card .time { font-size: 1.35rem; font-weight: 700; }
+  .session-card.full { opacity: .55; }
+  .venue { background: var(--card); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1rem 1.2rem; }
+  @media (max-width: 768px) {
+    .event-hero .inner { flex-direction: column; align-items: flex-start; padding: 1.25rem; gap: 1.25rem; }
+    .event-hero .poster { width: 150px; }
+  }
+</style>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-body d-flex flex-column flex-md-row gap-4">
+<a href="{% url 'movie_list' %}" class="btn btn-link mb-2 px-0">← Afishaga qaytish</a>
+
+{# Asosiy blok: poster, nomi, qisqa ma'lumotlar #}
+<section class="event-hero mb-4">
+    {% if movie.poster %}<div class="bg" style="background-image:url('{{ movie.poster.url }}')"></div>{% endif %}
+    <div class="inner">
         {% if movie.poster %}
-        <img src="{{ movie.poster.url }}" alt="{{ movie.title }} posteri"
-             class="rounded shadow-sm" style="width:220px; max-width:100%; height:auto; align-self:flex-start;">
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }} posteri" class="poster">
         {% endif %}
-        <div class="flex-grow-1">
-        <span class="badge bg-danger mb-2">{{ movie.get_category_display }}</span>
-        <h2 class="card-title">{{ movie.title }}</h2>
-        <p class="text-muted">{{ movie.genre }} · {{ movie.duration }} daqiqa · {{ movie.age_limit }}+</p>
-        <p>{{ movie.description }}</p>
-
-        <div class="d-flex flex-wrap gap-2 mt-3">
-            {% if movie.trailer_url %}
-                <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-outline-danger btn-sm">
-                    ▶️ Treyler / Reklamani ko'rish
-                </a>
+        <div>
+            <span class="info-pill mb-2">{{ movie.get_category_display }}</span>
+            <h1 class="mb-2">{{ movie.title }}</h1>
+            {% if days %}
+            <p class="mb-3 opacity-75">
+                {{ days.0.label }}{% if days|length > 1 %} — {% with last=days|last %}{{ last.label }}{% endwith %}{% endif %}
+            </p>
             {% endif %}
-            {% if movie.soundtrack_url %}
-                <a href="{{ movie.soundtrack_url }}" target="_blank" class="btn btn-outline-dark btn-sm">
-                    🎵 Saundtrek: {{ movie.soundtrack_title|default:"Tinglash" }}
-                </a>
-            {% endif %}
-        </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="info-pill">🗓 {{ session_count }} ta seans</span>
+                {% if min_price is not None %}
+                <span class="info-pill">🎟 {% if min_price == max_price %}{{ min_price|floatformat:"0g" }}{% else %}{{ min_price|floatformat:"0g" }} – {{ max_price|floatformat:"0g" }}{% endif %} so'm</span>
+                {% endif %}
+                <span class="info-pill">👤 {{ movie.age_limit }}+</span>
+                <span class="info-pill">⏱ {{ movie.duration }} daqiqa</span>
+                <span class="info-pill">{{ movie.genre }}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% if days %}<a href="#seanslar" class="btn btn-buy">Chipta xarid qilish</a>{% endif %}
+                {% if movie.trailer_url %}
+                <a href="{{ movie.trailer_url }}" target="_blank" rel="noopener" class="btn btn-outline-light rounded-pill">▶ Treyler</a>
+                {% endif %}
+                {% if movie.soundtrack_url %}
+                <a href="{{ movie.soundtrack_url }}" target="_blank" rel="noopener" class="btn btn-outline-light rounded-pill">🎵 {{ movie.soundtrack_title|default:"Saundtrek" }}</a>
+                {% endif %}
+            </div>
         </div>
     </div>
+</section>
+
+{# Seanslar: avval kun tanlanadi, keyin o'sha kunning seanslari ko'rinadi #}
+<h3 id="seanslar" class="mb-3">Seanslar</h3>
+{% if days %}
+<div class="chips mb-3" id="day-tabs">
+    {% for day in days %}
+    <button type="button" class="chip {% if forloop.first %}active{% endif %}" data-day="{{ forloop.counter }}">{{ day.label }}</button>
+    {% endfor %}
 </div>
-
-<h4 class="mt-4">📅 Faol Seanslar</h4>
-<ul class="list-group mb-4 shadow-sm">
-    {% for s in sessions %}
-    <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span>
-            <strong>{{ s.hall.cinema.name|default:"Kinoteatr" }}</strong> · {{ s.hall.name }}<br>
-            <span class="text-muted">🕒 {{ s.start_time|date:"d.m.Y H:i" }}</span> · <strong>{{ s.price|floatformat:"0g" }} so'm</strong>
-        </span>
-        <a href="{% url 'session_seats' s.pk %}" class="btn btn-danger btn-sm">Joy tanlash</a>
-    </li>
-    {% empty %}
-    <li class="list-group-item text-muted">Faol seanslar hozircha yo'q.</li>
+{% for day in days %}
+<div class="row g-2 mb-4 day-panel" data-day="{{ forloop.counter }}" {% if not forloop.first %}hidden{% endif %}>
+    {% for s in day.sessions %}
+    <div class="col-6 col-md-4 col-lg-3">
+        {% if s.full %}
+        <div class="session-card full">
+            <div class="time">{{ s.start_time|time:"H:i" }}</div>
+            <div class="small">{{ s.hall }}</div>
+            <div class="small fw-semibold mt-1">Chiptalar tugagan</div>
+        </div>
+        {% else %}
+        <a href="{% url 'session_seats' s.pk %}" class="session-card">
+            <div class="time">{{ s.start_time|time:"H:i" }}</div>
+            <div class="small text-muted">{{ s.hall }}</div>
+            <div class="small fw-semibold mt-1">{{ s.price|floatformat:"0g" }} so'm</div>
+        </a>
+        {% endif %}
+    </div>
     {% endfor %}
-</ul>
+</div>
+{% endfor %}
+<script>
+  document.querySelectorAll('#day-tabs .chip').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('#day-tabs .chip').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.day-panel').forEach(function (p) { p.hidden = p.dataset.day !== btn.dataset.day; });
+    });
+  });
+</script>
+{% else %}
+<div class="alert alert-light border mb-4">Faol seanslar hozircha yo'q. Tez orada qo'shiladi.</div>
+{% endif %}
 
+{# Tavsif #}
+{% if movie.description %}
+<h3 class="mt-4 mb-2">Tavsif</h3>
+<p class="mb-4" style="max-width: 800px;">{{ movie.description|linebreaksbr }}</p>
+{% endif %}
+
+{# Qayerda o'tadi #}
+{% if venues %}
+<h3 class="mt-4 mb-3">Qayerda o'tadi</h3>
+<div class="row g-3 mb-4">
+    {% for c in venues %}
+    <div class="col-md-6 col-lg-4">
+        <div class="venue h-100">
+            <h6 class="mb-2">{{ c.name }}</h6>
+            {% if c.address %}<div class="small mb-1">📍 {{ c.address }}</div>{% endif %}
+            {% if c.phone %}<div class="small mb-2">📞 <a href="tel:{{ c.phone }}">{{ c.phone }}</a></div>{% endif %}
+            {% if c.map %}<a href="{{ c.map }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark">🗺 Xaritada ko'rish</a>{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# O'xshash tadbirlar #}
+{% if similar %}
+<h3 class="mt-4 mb-3">O'xshash tadbirlar</h3>
+<div class="row">
+    {% for movie in similar %}
+    <div class="col-6 col-md-4 col-lg-3 mb-4">
+        {% include "kino/_movie_card.html" %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# Arxiv #}
 {% if past_sessions %}
-<h5 class="mt-4 text-muted">🗄️ Bo'lib o'tgan seanslar (Arxiv)</h5>
-<ul class="list-group opacity-75 mb-4">
-    {% for s in past_sessions %}
-    <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
-        <span>
-            <strong>{{ s.hall.cinema.name|default:"Kinoteatr" }}</strong> · {{ s.hall.name }}<br>
-            <small class="text-muted">{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.price|floatformat:"0g" }} so'm</small>
-        </span>
-        <span class="badge bg-secondary">Yakunlangan</span>
-    </li>
-    {% endfor %}
-</ul>
+<details class="mb-4">
+    <summary class="text-muted">Bo'lib o'tgan seanslar ({{ past_sessions|length }})</summary>
+    <ul class="list-group mt-2">
+        {% for s in past_sessions %}
+        <li class="list-group-item d-flex justify-content-between small">
+            <span>{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.hall }}</span>
+            <span class="text-muted">Yakunlangan</span>
+        </li>
+        {% endfor %}
+    </ul>
+</details>
 {% endif %}
 {% endblock %}

@@ -1,37 +1,6 @@
 {% extends "kino/base.html" %}
 {% block content %}
-<style>
-  .chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
-  .chip { flex: 0 0 auto; padding: .4rem 1rem; border-radius: 999px; border: 1px solid var(--card-border);
-          background: var(--card); color: var(--ink); text-decoration: none; font-size: .95rem; white-space: nowrap; }
-  .chip:hover { border-color: var(--accent); color: var(--accent); }
-  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  .days { display: flex; gap: .35rem; overflow-x: auto; padding: .25rem 0 .5rem; }
-  .day { flex: 0 0 auto; width: 58px; padding: .35rem 0; text-align: center; border-radius: .75rem;
-         text-decoration: none; color: var(--ink); border: 1px solid transparent; }
-  .day small { display: block; font-size: .72rem; color: var(--muted); }
-  .day strong { font-size: 1.15rem; }
-  .day.weekend small { color: var(--accent); }
-  .day:hover { border-color: var(--card-border); background: var(--card); }
-  .day.active { background: var(--accent); color: #fff; }
-  .day.active small { color: #fff; }
-
-  .poster-wrap { position: relative; }
-  .movie-poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; }
-  .poster-wrap .movie-banner { aspect-ratio: 2 / 3; height: auto; }
-  .age-pill { position: absolute; top: .6rem; right: .6rem; background: rgba(0,0,0,.65); color: #fff;
-              font-size: .75rem; font-weight: 600; padding: .15rem .5rem; border-radius: 999px; }
-  .soldout { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.72); color: #fff;
-             text-align: center; font-weight: 600; padding: .45rem; font-size: .9rem; }
-  .card-date { font-size: .85rem; color: var(--accent); font-weight: 600; }
-  .card-place { font-size: .85rem; color: var(--muted); }
-  .card-price { font-weight: 700; }
-  @media (max-width: 576px) {
-    .movie-card .card-body { padding: .7rem; }
-    .movie-card .card-title { font-size: .98rem; }
-  }
-</style>
+{% include "kino/_card_styles.html" %}
 
 <div class="hero">
     <h2 class="mb-1">Bugun qayerga boramiz?</h2>
@@ -88,37 +57,7 @@
 <div class="row">
     {% for movie in movies %}
     <div class="col-6 col-md-4 col-lg-3 mb-4">
-        <div class="card movie-card h-100 position-relative">
-            <div class="poster-wrap">
-                {% if movie.poster %}
-                <img src="{{ movie.poster.url }}" alt="{{ movie.title }} posteri" class="movie-poster" loading="lazy">
-                {% else %}
-                <div class="movie-banner {% cycle 'g1' 'g2' 'g3' 'g4' %}">{{ movie.title|slice:":1" }}</div>
-                {% endif %}
-                <span class="age-pill">{{ movie.age_limit }}+</span>
-                {% if movie.sold_out %}<div class="soldout">Chiptalar tugagan</div>{% endif %}
-            </div>
-            <div class="card-body d-flex flex-column">
-                {% if movie.next_session %}
-                <div class="card-date mb-1">{{ movie.next_label }}</div>
-                {% endif %}
-                <h5 class="card-title mb-1">
-                    <a href="{% url 'movie_detail' movie.pk %}" class="stretched-link text-reset text-decoration-none">{{ movie.title }}</a>
-                </h5>
-                <div class="card-place mb-2">
-                    {{ movie.get_category_display }}
-                    {% if movie.cinema_count == 1 %} · {{ movie.next_session.hall.cinema.name }}
-                    {% elif movie.cinema_count > 1 %} · {{ movie.cinema_count }} ta joyda{% endif %}
-                </div>
-                <div class="mt-auto">
-                    {% if movie.min_price is not None %}
-                    <span class="card-price">{{ movie.min_price|floatformat:"0g" }} so'm dan</span>
-                    {% else %}
-                    <span class="text-muted small">Seanslar tez orada</span>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+        {% include "kino/_movie_card.html" %}
     </div>
     {% empty %}
     <div class="col-12">
