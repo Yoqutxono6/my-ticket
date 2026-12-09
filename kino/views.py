@@ -92,6 +92,55 @@ def movie_cards(movies):
     return cards
 
 
+KIDS_GENRES = ("multfilm", "bolalar", "ertak")
+
+
+def section_cards(sessions):
+    """Berilgan seanslar bo'yicha film kartochkalari (bosh sahifa bo'limlari uchun)."""
+    movies = (Movie.objects.filter(is_archived=False, session__in=sessions).distinct()
+              .prefetch_related(Prefetch("session_set", queryset=sessions, to_attr="upcoming")))
+    return movie_cards(movies)
+
+
+def weekend_dates(today):
+    """Eng yaqin dam olish kunlari (shanba va yakshanba)."""
+    if today.weekday() == 6:  # bugun yakshanba
+        return today - timedelta(days=1), today
+    saturday = today + timedelta(days=(5 - today.weekday()) % 7)
+    return saturday, saturday + timedelta(days=1)
+
+
+def is_for_kids(movie):
+    """Bolalar uchun: janri multfilm/bolalar/ertak yoki yosh chegarasi 1–6."""
+    genre = (movie.genre or "").lower()
+    return any(word in genre for word in KIDS_GENRES) or 1 <= movie.age_limit <= 6
+
+
+def home_sections():
+    """Bosh sahifa bo'limlari: Bugun, Dam olish kunlari, Bolalar uchun (bo'shlari ko'rsatilmaydi)."""
+    today = timezone.localdate()
+    saturday, sunday = weekend_dates(today)
+    sections = [
+        {"title": "Bugun", "subtitle": date_label_day(today),
+         "link": f"?sana={today.isoformat()}",
+         "movies": section_cards(upcoming_sessions().filter(start_time__date=today))},
+        {"title": "Dam olish kunlari",
+         "subtitle": f"{saturday.day}–{sunday.day} {UZ_MONTHS[sunday.month - 1]}"
+                     if saturday.month == sunday.month else
+                     f"{date_label_day(saturday)} – {date_label_day(sunday)}",
+         "link": f"?sana={max(saturday, today).isoformat()}",
+         "movies": section_cards(upcoming_sessions().filter(start_time__date__in=[saturday, sunday]))},
+        {"title": "Bolalar uchun", "subtitle": "Multfilmlar va oilaviy tadbirlar",
+         "link": "",
+         "movies": [m for m in section_cards(upcoming_sessions()) if is_for_kids(m)]},
+    ]
+    return [s for s in sections if s["movies"]]
+
+
+def date_label_day(d):
+    return f"{d.day} {UZ_MONTHS[d.month - 1]}"
+
+
 def movie_list(request):
     q = request.GET.get("q", "").strip()
     cinema_id = request.GET.get("cinema", "").strip()
@@ -123,8 +172,12 @@ def movie_list(request):
 
     cards = movie_cards(movies)
 
+    # Bo'limlar faqat filtr tanlanmaganda (toza bosh sahifada) ko'rinadi
+    no_filters = not (q or cinema_id or cat or selected_date)
+
     context = {
         "movies": cards,
+        "sections": home_sections() if no_filters else [],
         "cinemas": Cinema.objects.all(),
         "categories": Movie.CATEGORY_CHOICES,
         "days": date_strip(selected_date),

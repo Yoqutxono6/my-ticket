@@ -50,6 +50,26 @@
     </div>
 </form>
 
+{# Bosh sahifa bo'limlari: Bugun, Dam olish kunlari, Bolalar uchun #}
+{% for section in sections %}
+<section class="home-section mb-4">
+    <div class="section-head">
+        <div>
+            <h4 class="mb-0">{{ section.title }}</h4>
+            <small class="text-muted">{{ section.subtitle }}</small>
+        </div>
+        {% if section.link %}<a href="{{ section.link }}" class="section-more">Hammasi →</a>{% endif %}
+    </div>
+    <div class="rail">
+        {% for movie in section.movies %}
+        <div class="rail-item">{% include "kino/_movie_card.html" %}</div>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+{% if sections %}<h4 class="mb-3">Barcha tadbirlar</h4>{% endif %}
+
 {% if selected_date %}
 <p class="text-muted mb-3">{{ selected_date|date:"d.m.Y" }} kungi tadbirlar</p>
 {% endif %}

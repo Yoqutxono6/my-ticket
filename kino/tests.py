@@ -200,3 +200,41 @@ class InfoPagesTests(TestCase):
         response = self.client.get(reverse("movie_list"))
         self.assertContains(response, "Chiptani qaytarish qoidalari")
         self.assertContains(response, "o'quv loyihasi")
+
+
+class HomeSectionsTests(KinoTestBase):
+    """Bosh sahifa bo'limlari: Bugun, Dam olish kunlari, Bolalar uchun."""
+
+    def section(self, response, title):
+        for s in response.context["sections"]:
+            if s["title"] == title:
+                return [m.title for m in s["movies"]]
+        return None
+
+    def test_dam_olish_kunlari_sanasi(self):
+        from datetime import date
+        from .views import weekend_dates
+        self.assertEqual(weekend_dates(date(2026, 12, 9)), (date(2026, 12, 12), date(2026, 12, 13)))  # chorshanba
+        self.assertEqual(weekend_dates(date(2026, 12, 12)), (date(2026, 12, 12), date(2026, 12, 13)))  # shanba
+        self.assertEqual(weekend_dates(date(2026, 12, 13)), (date(2026, 12, 12), date(2026, 12, 13)))  # yakshanba
+
+    def test_bugun_bolimi(self):
+        film = Movie.objects.create(title="Bugungi film", genre="Drama", duration=90)
+        Session.objects.create(movie=film, hall=self.hall,
+                               start_time=timezone.now() + timedelta(minutes=2), price=25000)
+        response = self.client.get(reverse("movie_list"))
+        self.assertIn("Bugungi film", self.section(response, "Bugun"))
+
+    def test_bolalar_uchun_bolimi(self):
+        mult = Movie.objects.create(title="Ayiqcha", genre="Multfilm", duration=80)
+        Session.objects.create(movie=mult, hall=self.hall,
+                               start_time=timezone.now() + timedelta(days=2), price=20000)
+        response = self.client.get(reverse("movie_list"))
+        bolalar = self.section(response, "Bolalar uchun")
+        self.assertIn("Ayiqcha", bolalar)
+        self.assertNotIn("Test film", bolalar)  # Drama, yosh chegarasi 0
+
+    def test_filtr_tanlansa_bolimlar_yoq(self):
+        response = self.client.get(reverse("movie_list"), {"q": "Test"})
+        self.assertEqual(response.context["sections"], [])
+        self.assertNotContains(response, "Barcha tadbirlar</h4>")

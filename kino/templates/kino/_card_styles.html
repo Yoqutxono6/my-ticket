@@ -26,6 +26,15 @@
   .card-date { font-size: .85rem; color: var(--accent); font-weight: 600; }
   .card-place { font-size: .85rem; color: var(--muted); }
   .card-price { font-weight: 700; }
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: .75rem; }
+  .section-more { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .section-more:hover { text-decoration: underline; }
+  .rail { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: .5rem; scroll-snap-type: x mandatory;
+          scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail-item { flex: 0 0 calc((100% - 3rem) / 4); scroll-snap-align: start; }
+  @media (max-width: 992px) { .rail-item { flex-basis: calc((100% - 2rem) / 3); } }
+  @media (max-width: 576px) { .rail-item { flex-basis: 44%; } .rail { gap: .75rem; } }
   @media (max-width: 576px) {
     .movie-card .card-body { padding: .7rem; }
     .movie-card .card-title { font-size: .98rem; }
