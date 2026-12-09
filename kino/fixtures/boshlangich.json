@@ -4,8 +4,8 @@
   "pk": 1,
   "fields": {
     "name": "Magic cinema",
-    "address": "Toshkent, Chilonzor tumani",
-    "phone": "",
+    "address": "Toshkent, Bobur ko'chasi, 174, Magic City park ichida",
+    "phone": "+998 71 205 20 50",
     "history": "",
     "latitude": null,
     "longitude": null,
@@ -17,8 +17,8 @@
   "pk": 2,
   "fields": {
     "name": "Chaplin",
-    "address": "Toshkent, Yunusobod tumani",
-    "phone": "",
+    "address": "Toshkent, Yunusobod tumani(namunaviy manzil)",
+    "phone": "+998 71 000 00 01",
     "history": "",
     "latitude": null,
     "longitude": null,
@@ -30,12 +30,80 @@
   "pk": 3,
   "fields": {
     "name": "Kinomir",
-    "address": "Toshkent, Mirzo Ulug'bek tumani",
-    "phone": "",
+    "address": "Toshkent, Mirzo Ulug'bek tumani(namunaviy manzil)",
+    "phone": "+998 71 000 00 02",
     "history": "",
     "latitude": null,
     "longitude": null,
     "map_url": ""
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 1,
+  "fields": {
+    "category": "kino",
+    "title": "Avatar",
+    "description": "Pandora sayyorasiga yuborilgan sobiq dengiz piyodasi mahalliy xalq orasida yashab, ularning o'rmonini himoya qilish uchun kurashga kiradi.",
+    "genre": "Fantastika",
+    "duration": 150,
+    "age_limit": 12,
+    "poster": "posters/avatar_rasmi.jfif",
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 2,
+  "fields": {
+    "category": "kino",
+    "title": "Interstellar",
+    "description": "Olimlar guruhi insoniyat uchun yangi sayyora izlab, qurt teshigi orqali boshqa galaktikaga yo`l oladi.",
+    "genre": "Fantastika",
+    "duration": 169,
+    "age_limit": 12,
+    "poster": "posters/intersteller_rasmi.jfif",
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 3,
+  "fields": {
+    "category": "kino",
+    "title": "Mehrli ayiqchalar",
+    "description": "Ikki do`st ayiqcha o`rmondagi sirli xazinani topish uchun sarguzasht safariga chiqadi.",
+    "genre": "Multfilm",
+    "duration": 95,
+    "age_limit": 0,
+    "poster": "posters/mehrli_ayiqchalar_rasmi.jfif",
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
+  }
+},
+{
+  "model": "kino.movie",
+  "pk": 4,
+  "fields": {
+    "category": "konsert",
+    "title": "Yangi yil konserti",
+    "description": "O'zbek estrada yulduzlari ishtirokidagi bayramona konsert dasturi: yangi yil qo'shiqlari, raqslar va sovg'ali o'yinlar. Butun oila uchun.",
+    "genre": "Estrada",
+    "duration": 120,
+    "age_limit": 0,
+    "poster": "posters/konserti_rasmi.jfif",
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
   }
 },
 {
@@ -66,70 +134,6 @@
     "name": "1-zal",
     "rows": 10,
     "seats_per_row": 14
-  }
-},
-{
-  "model": "kino.movie",
-  "pk": 1,
-  "fields": {
-    "category": "kino",
-    "title": "Avatar",
-    "description": "Pandora sayyorasiga yuborilgan sobiq dengiz piyodasi mahalliy xalq orasida yashab, ularning o'rmonini himoya qilish uchun kurashga kiradi.",
-    "genre": "Fantastika",
-    "duration": 150,
-    "age_limit": 12,
-    "trailer_url": "",
-    "soundtrack_title": "",
-    "soundtrack_url": "",
-    "is_archived": false
-  }
-},
-{
-  "model": "kino.movie",
-  "pk": 2,
-  "fields": {
-    "category": "kino",
-    "title": "Interstellar",
-    "description": "Olimlar guruhi insoniyat uchun yangi sayyora izlab, qurt teshigi orqali boshqa galaktikaga yo`l oladi.",
-    "genre": "Fantastika",
-    "duration": 169,
-    "age_limit": 0,
-    "trailer_url": "",
-    "soundtrack_title": "",
-    "soundtrack_url": "",
-    "is_archived": false
-  }
-},
-{
-  "model": "kino.movie",
-  "pk": 3,
-  "fields": {
-    "category": "kino",
-    "title": "Mehrli ayiqchalar",
-    "description": "Ikki do`st ayiqcha o`rmondagi sirli xazinani topish uchun sarguzasht safariga chiqadi.",
-    "genre": "Multfilm",
-    "duration": 95,
-    "age_limit": 0,
-    "trailer_url": "",
-    "soundtrack_title": "",
-    "soundtrack_url": "",
-    "is_archived": false
-  }
-},
-{
-  "model": "kino.movie",
-  "pk": 4,
-  "fields": {
-    "category": "konsert",
-    "title": "Yangi yil konserti",
-    "description": "O'zbek estrada yulduzlari ishtirokidagi bayramona konsert dasturi: yangi yil qo'shiqlari, raqslar va sovg'ali o'yinlar. Butun oila uchun.",
-    "genre": "Estrada",
-    "duration": 120,
-    "age_limit": 0,
-    "trailer_url": "",
-    "soundtrack_title": "",
-    "soundtrack_url": "",
-    "is_archived": false
   }
 },
 {
@@ -1070,6 +1074,54 @@
     "hall": 2,
     "start_time": "2026-12-30T15:00:00Z",
     "price": 150000
+  }
+},
+{
+  "model": "kino.ticket",
+  "pk": 2,
+  "fields": {
+    "user": 1,
+    "session": 2,
+    "row": 5,
+    "seat": 8,
+    "price": 45000,
+    "is_paid": true,
+    "code": "e979e903-ca43-4da6-9ef0-3f6480b9aac0",
+    "is_used": false,
+    "used_at": null,
+    "created_at": "2026-10-28T11:21:13.707Z"
+  }
+},
+{
+  "model": "kino.ticket",
+  "pk": 3,
+  "fields": {
+    "user": 1,
+    "session": 2,
+    "row": 8,
+    "seat": 10,
+    "price": 45000,
+    "is_paid": true,
+    "code": "bc326640-4d25-4050-8397-c4ff6443a990",
+    "is_used": false,
+    "used_at": null,
+    "created_at": "2026-10-28T11:21:13.716Z"
+  }
+},
+{
+  "model": "kino.ticket",
+  "pk": 4,
+  "fields": {
+    "user": 1,
+    "session": 2,
+    "row": 5,
+    "seat": 5,
+    "price": 45000,
+    "is_paid": true,
+    "code": "74395ae2-6be7-4938-a8c9-079e0e7192ca",
+    "is_used": false,
+    "used_at": null,
+    "created_at": "2026-11-04T11:40:44.294Z"
   }
 }
 ]
