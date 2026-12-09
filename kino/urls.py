@@ -11,4 +11,6 @@ urlpatterns = [
     path("chipta/<uuid:code>/qr.png", views.ticket_qr, name="ticket_qr"),
     path("tekshirish/<uuid:code>/", views.verify_ticket, name="verify_ticket"),
     path("royxatdan-otish/", views.register, name="register"),
+    path("savollar/", views.faq, name="faq"),
+    path("chiptani-qaytarish/", views.refund, name="refund"),
 ]

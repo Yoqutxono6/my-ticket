@@ -77,6 +77,19 @@
         .hero { padding: 2rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem;
                 background: linear-gradient(135deg, var(--hero1), var(--hero2)); border: 1px solid var(--card-border); }
         .hero p { color: var(--muted); }
+        .accordion { --bs-accordion-border-color: var(--card-border); --bs-accordion-btn-focus-box-shadow: none;
+                     --bs-accordion-bg: var(--card); --bs-accordion-color: var(--ink);
+                     --bs-accordion-btn-bg: var(--card); --bs-accordion-btn-color: var(--ink);
+                     --bs-accordion-active-bg: var(--card-border); --bs-accordion-active-color: var(--heading); }
+        .accordion-item { background: var(--card); color: var(--ink); }
+        .accordion-button { background: var(--card); color: var(--ink); font-weight: 500; }
+        .accordion-button:not(.collapsed) { background: var(--card-border); color: var(--heading); }
+        .accordion-body { color: var(--ink); }
+        .site-footer { border-top: 3px solid var(--nav-border); background: var(--nav-bg); color: var(--ink); }
+        .site-footer h6 { font-weight: 700; margin-bottom: .75rem; }
+        .site-footer a { color: var(--ink); text-decoration: none; }
+        .site-footer a:hover { color: var(--accent); }
+        .site-footer .muted { color: var(--muted); font-size: .85rem; }
     </style>
 </head>
 <body>
@@ -109,6 +122,8 @@
         <div class="list-group list-group-flush">
             <a class="list-group-item list-group-item-action" href="{% url 'movie_list' %}">🎬 Afisha</a>
             <a class="list-group-item list-group-item-action" href="{% url 'cinema_list' %}">🏢 Kinoteatrlar</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'faq' %}">❓ Ko'p beriladigan savollar</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'refund' %}">↩️ Chiptani qaytarish</a>
             {% if user.is_authenticated %}
                 <a class="list-group-item list-group-item-action" href="{% url 'my_tickets' %}">🎫 Mening chiptalarim</a>
                 {% if user.is_staff %}
@@ -134,6 +149,45 @@
     {% endfor %}
     {% block content %}{% endblock %}
 </div>
+
+<footer class="site-footer pt-4 pb-3">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="fw-bold fs-5 mb-2">🎟️ my<span class="dot">.</span>ticket</div>
+                <p class="muted mb-0">Kino, konsert, sport va madaniy tadbirlarga onlayn chipta: o'rinni tanlang, to'lang va QR-chiptani telefoningizda ko'rsating.</p>
+            </div>
+            <div class="col-6 col-md-2">
+                <h6>Sahifalar</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-1"><a href="{% url 'movie_list' %}">Afisha</a></li>
+                    <li class="mb-1"><a href="{% url 'cinema_list' %}">Kinoteatrlar</a></li>
+                    <li class="mb-1"><a href="{% url 'my_tickets' %}">Mening chiptalarim</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6>Ma'lumot</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-1"><a href="{% url 'faq' %}">Ko'p beriladigan savollar</a></li>
+                    <li class="mb-1"><a href="{% url 'refund' %}">Chiptani qaytarish qoidalari</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h6>Aloqa</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-1">📞 <a href="tel:+998710000000">+998 71 000 00 00</a></li>
+                    <li class="mb-1">✉️ <a href="mailto:info@myticket.example">info@myticket.example</a></li>
+                    <li class="mb-1">🕘 Har kuni 09:00 – 22:00</li>
+                </ul>
+            </div>
+        </div>
+        <hr>
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 muted">
+            <span>© {% now "Y" %} my.ticket — o'quv loyihasi. Aloqa ma'lumotlari namunaviy, to'lov test rejimida.</span>
+            <span>Film posterlari namuna sifatida ishlatilgan, mualliflik huquqi egalariga tegishli.</span>
+        </div>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>

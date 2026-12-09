@@ -198,6 +198,14 @@ def movie_detail(request, pk):
     })
 
 
+def faq(request):
+    return render(request, "kino/faq.html", {"hold_minutes": HOLD_MINUTES})
+
+
+def refund(request):
+    return render(request, "kino/refund.html")
+
+
 def register(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)

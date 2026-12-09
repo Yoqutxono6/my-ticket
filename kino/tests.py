@@ -189,3 +189,14 @@ class EventPageTests(KinoTestBase):
         response = self.client.get(reverse("movie_detail", args=[self.movie.pk]))
         self.assertContains(response, "O'xshash tadbirlar")
         self.assertContains(response, "Ikkinchi drama")
+
+
+class InfoPagesTests(TestCase):
+    def test_savollar_va_qaytarish_sahifalari(self):
+        for name in ("faq", "refund"):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_footer_hamma_sahifada(self):
+        response = self.client.get(reverse("movie_list"))
+        self.assertContains(response, "Chiptani qaytarish qoidalari")
+        self.assertContains(response, "o'quv loyihasi")
