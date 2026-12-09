@@ -269,3 +269,26 @@ class LanguageTests(KinoTestBase):
         self.buy("1-1")
         response = self.client.get(reverse("payment"))
         self.assertContains(response, "seat(s) held for")
+
+
+class LoginLanguageTests(TestCase):
+    """Kirish xatosi va standart til."""
+
+    def test_brauzer_tili_hisobga_olinmaydi(self):
+        response = self.client.get(reverse("movie_list"), HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9")
+        self.assertContains(response, 'lang="uz"')
+
+    def test_kirish_xatosi_ozbekcha(self):
+        response = self.client.post(reverse("login"), {"username": "yoq", "password": "xato"},
+                                    HTTP_ACCEPT_LANGUAGE="en-US,en;q=0.9")
+        self.assertContains(response, "Foydalanuvchi nomi yoki parol noto")
+
+    def test_kirish_xatosi_ruscha(self):
+        self.client.post(reverse("set_language"), {"language": "ru", "next": "/"})
+        response = self.client.post(reverse("login"), {"username": "yoq", "password": "xato"})
+        self.assertContains(response, "Неверное имя пользователя или пароль")
+
+    def test_togri_parol_bilan_kirish(self):
+        User.objects.create_user("ali", password="Kino2026!x")
+        response = self.client.post(reverse("login"), {"username": "ali", "password": "Kino2026!x"})
+        self.assertRedirects(response, reverse("movie_list"))

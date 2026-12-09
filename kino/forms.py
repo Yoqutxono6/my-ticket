@@ -1,4 +1,4 @@
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import get_language, gettext_lazy as _
 
 # Django'ning inglizcha xabarlari -> o'zbekcha
@@ -49,3 +49,16 @@ class RegisterForm(UserCreationForm):
             return  # rus va ingliz tilida Django'ning o'z tarjimalari ishlatiladi
         for field, errors in self.errors.items():
             errors[:] = [to_uzbek(e) for e in errors]
+
+
+class LoginForm(AuthenticationForm):
+    """Kirish formasi: yozuvlar va xato xabari tanlangan tilda."""
+    error_messages = {
+        "invalid_login": _("Foydalanuvchi nomi yoki parol noto'g'ri. Katta-kichik harflarga e'tibor bering."),
+        "inactive": _("Bu akkaunt faol emas."),
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = _("Foydalanuvchi nomi")
+        self.fields["password"].label = _("Parol")

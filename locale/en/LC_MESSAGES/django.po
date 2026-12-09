@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:33+0500\n"
+"POT-Creation-Date: 2026-12-09 15:54+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: kino/forms.py:36
+#: kino/forms.py:36 kino/forms.py:63
 msgid "Foydalanuvchi nomi"
 msgstr "Username"
 
@@ -26,7 +26,7 @@ msgstr "Username"
 msgid "Harf va raqamlar, 150 belgigacha. Masalan: ali_2006"
 msgstr "Letters and digits, up to 150 characters. For example: ali_2006"
 
-#: kino/forms.py:38
+#: kino/forms.py:38 kino/forms.py:64
 msgid "Parol"
 msgstr "Password"
 
@@ -45,6 +45,16 @@ msgstr "Repeat password"
 #: kino/forms.py:44
 msgid "Xuddi shu parolni yana bir marta yozing."
 msgstr "Enter the same password again."
+
+#: kino/forms.py:57
+msgid ""
+"Foydalanuvchi nomi yoki parol noto'g'ri. Katta-kichik harflarga e'tibor "
+"bering."
+msgstr "Incorrect username or password. Note that both are case-sensitive."
+
+#: kino/forms.py:58
+msgid "Bu akkaunt faol emas."
+msgstr "This account is inactive."
 
 #: kino/models.py:23
 msgid "Kino"

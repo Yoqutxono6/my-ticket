@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:33+0500\n"
+"POT-Creation-Date: 2026-12-09 15:54+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: kino/forms.py:36
+#: kino/forms.py:36 kino/forms.py:63
 msgid "Foydalanuvchi nomi"
 msgstr "Имя пользователя"
 
@@ -26,7 +26,7 @@ msgstr "Имя пользователя"
 msgid "Harf va raqamlar, 150 belgigacha. Masalan: ali_2006"
 msgstr "Буквы и цифры, до 150 символов. Например: ali_2006"
 
-#: kino/forms.py:38
+#: kino/forms.py:38 kino/forms.py:64
 msgid "Parol"
 msgstr "Пароль"
 
@@ -45,6 +45,16 @@ msgstr "Повторите пароль"
 #: kino/forms.py:44
 msgid "Xuddi shu parolni yana bir marta yozing."
 msgstr "Введите тот же пароль ещё раз."
+
+#: kino/forms.py:57
+msgid ""
+"Foydalanuvchi nomi yoki parol noto'g'ri. Katta-kichik harflarga e'tibor "
+"bering."
+msgstr "Неверное имя пользователя или пароль. Учитывайте регистр букв."
+
+#: kino/forms.py:58
+msgid "Bu akkaunt faol emas."
+msgstr "Этот аккаунт неактивен."
 
 #: kino/models.py:23
 msgid "Kino"
