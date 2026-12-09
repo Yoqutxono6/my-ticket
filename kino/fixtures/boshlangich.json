@@ -39,12 +39,42 @@
   }
 },
 {
+  "model": "kino.hall",
+  "pk": 1,
+  "fields": {
+    "cinema": 2,
+    "name": "1 - zal",
+    "rows": 8,
+    "seats_per_row": 20
+  }
+},
+{
+  "model": "kino.hall",
+  "pk": 2,
+  "fields": {
+    "cinema": 1,
+    "name": "1 - zal",
+    "rows": 8,
+    "seats_per_row": 20
+  }
+},
+{
+  "model": "kino.hall",
+  "pk": 3,
+  "fields": {
+    "cinema": 3,
+    "name": "1-zal",
+    "rows": 10,
+    "seats_per_row": 14
+  }
+},
+{
   "model": "kino.movie",
   "pk": 1,
   "fields": {
+    "category": "kino",
     "title": "Avatar",
-    "category": "movie",
-    "description": "Qiziqarli film.",
+    "description": "Pandora sayyorasiga yuborilgan sobiq dengiz piyodasi mahalliy xalq orasida yashab, ularning o'rmonini himoya qilish uchun kurashga kiradi.",
     "genre": "Fantastika",
     "duration": 150,
     "age_limit": 12,
@@ -58,8 +88,8 @@
   "model": "kino.movie",
   "pk": 2,
   "fields": {
+    "category": "kino",
     "title": "Interstellar",
-    "category": "movie",
     "description": "Olimlar guruhi insoniyat uchun yangi sayyora izlab, qurt teshigi orqali boshqa galaktikaga yo`l oladi.",
     "genre": "Fantastika",
     "duration": 169,
@@ -74,8 +104,8 @@
   "model": "kino.movie",
   "pk": 3,
   "fields": {
+    "category": "kino",
     "title": "Mehrli ayiqchalar",
-    "category": "movie",
     "description": "Ikki do`st ayiqcha o`rmondagi sirli xazinani topish uchun sarguzasht safariga chiqadi.",
     "genre": "Multfilm",
     "duration": 95,
@@ -87,23 +117,19 @@
   }
 },
 {
-  "model": "kino.hall",
-  "pk": 1,
+  "model": "kino.movie",
+  "pk": 4,
   "fields": {
-    "cinema": null,
-    "name": "1 - zal",
-    "rows": 8,
-    "seats_per_row": 20
-  }
-},
-{
-  "model": "kino.hall",
-  "pk": 2,
-  "fields": {
-    "cinema": 1,
-    "name": "1 - zal",
-    "rows": 8,
-    "seats_per_row": 20
+    "category": "konsert",
+    "title": "Yangi yil konserti",
+    "description": "O'zbek estrada yulduzlari ishtirokidagi bayramona konsert dasturi: yangi yil qo'shiqlari, raqslar va sovg'ali o'yinlar. Butun oila uchun.",
+    "genre": "Estrada",
+    "duration": 120,
+    "age_limit": 0,
+    "trailer_url": "",
+    "soundtrack_title": "",
+    "soundtrack_url": "",
+    "is_archived": false
   }
 },
 {
@@ -134,6 +160,916 @@
     "hall": 1,
     "start_time": "2026-10-31T10:00:00Z",
     "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 4,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-10T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 5,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-10T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 6,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-10T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 7,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-10T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 8,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-10T10:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 9,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-10T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 10,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-10T06:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 11,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-10T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 12,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-10T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 13,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-11T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 14,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-11T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 15,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-11T14:30:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 16,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-11T06:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 17,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-11T10:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 18,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-11T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 19,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-11T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 20,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-11T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 21,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-11T14:30:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 22,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-12T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 23,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-12T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 24,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-12T14:30:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 25,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-12T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 26,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-12T10:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 27,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-12T14:30:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 28,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-12T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 29,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-12T10:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 30,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-12T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 31,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-13T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 32,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-13T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 33,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-13T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 34,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-13T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 35,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-13T10:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 36,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-13T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 37,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-13T06:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 38,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-13T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 39,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-13T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 40,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-14T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 41,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-14T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 42,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-14T14:30:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 43,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-14T06:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 44,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-14T10:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 45,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-14T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 46,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-14T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 47,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-14T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 48,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-14T14:30:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 49,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-15T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 50,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-15T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 51,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-15T14:30:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 52,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-15T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 53,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-15T10:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 54,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-15T14:30:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 55,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-15T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 56,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-15T10:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 57,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-15T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 58,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-16T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 59,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-16T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 60,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-16T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 61,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-16T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 62,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-16T10:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 63,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-16T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 64,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-16T06:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 65,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-16T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 66,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-16T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 67,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-17T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 68,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-17T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 69,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-17T14:30:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 70,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-17T06:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 71,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-17T10:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 72,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-17T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 73,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-17T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 74,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-17T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 75,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-17T14:30:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 76,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-18T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 77,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-18T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 78,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-18T14:30:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 79,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-18T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 80,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-18T10:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 81,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-18T14:30:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 82,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-18T06:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 83,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-18T10:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 84,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-18T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 85,
+  "fields": {
+    "movie": 1,
+    "hall": 2,
+    "start_time": "2026-12-19T06:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 86,
+  "fields": {
+    "movie": 2,
+    "hall": 2,
+    "start_time": "2026-12-19T10:00:00Z",
+    "price": 50000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 87,
+  "fields": {
+    "movie": 3,
+    "hall": 2,
+    "start_time": "2026-12-19T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 88,
+  "fields": {
+    "movie": 2,
+    "hall": 1,
+    "start_time": "2026-12-19T06:00:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 89,
+  "fields": {
+    "movie": 3,
+    "hall": 1,
+    "start_time": "2026-12-19T10:00:00Z",
+    "price": 35000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 90,
+  "fields": {
+    "movie": 1,
+    "hall": 1,
+    "start_time": "2026-12-19T14:30:00Z",
+    "price": 45000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 91,
+  "fields": {
+    "movie": 3,
+    "hall": 3,
+    "start_time": "2026-12-19T06:00:00Z",
+    "price": 30000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 92,
+  "fields": {
+    "movie": 1,
+    "hall": 3,
+    "start_time": "2026-12-19T10:00:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 93,
+  "fields": {
+    "movie": 2,
+    "hall": 3,
+    "start_time": "2026-12-19T14:30:00Z",
+    "price": 40000
+  }
+},
+{
+  "model": "kino.session",
+  "pk": 94,
+  "fields": {
+    "movie": 4,
+    "hall": 2,
+    "start_time": "2026-12-30T15:00:00Z",
+    "price": 150000
   }
 }
 ]

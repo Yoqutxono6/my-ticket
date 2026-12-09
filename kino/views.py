@@ -5,16 +5,17 @@ import qrcode
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.forms import UserCreationForm
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 
+from .forms import RegisterForm
 from .models import Cinema, Movie, Session, Ticket
 
 HOLD_MINUTES = 10  # to'lanmagan o'rin necha daqiqa band turadi
+ENTRY_BEFORE = timedelta(hours=2)  # seansdan qancha oldin kirishga ruxsat
 
 
 def release_expired():
@@ -83,13 +84,13 @@ def movie_detail(request, pk):
 
 def register(request):
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = RegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
             return redirect("movie_list")
     else:
-        form = UserCreationForm()
+        form = RegisterForm()
     return render(request, "registration/register.html", {"form": form})
 
 
@@ -191,22 +192,35 @@ def ticket_qr(request, code):
     return HttpResponse(buf.getvalue(), content_type="image/png")
 
 
+def entry_status(ticket):
+    """Kirish vaqti: 'early' (hali erta), 'ok' yoki 'late' (seans tugagan)."""
+    now = timezone.now()
+    start = ticket.session.start_time
+    end = start + timedelta(minutes=ticket.session.movie.duration)
+    if now < start - ENTRY_BEFORE:
+        return "early"
+    if now > end:
+        return "late"
+    return "ok"
+
+
 @user_passes_test(is_controller)
 def verify_ticket(request, code):
     ticket = get_object_or_404(
         Ticket.objects.select_related("session__movie", "session__hall__cinema", "user"),
         code=code,
     )
-    # Chipta faqat seans kuni ishlatiladi
-    is_today = timezone.localdate(ticket.session.start_time) == timezone.localdate()
+    entry = entry_status(ticket)
 
     if request.method == "POST":
         if not ticket.is_paid:
             messages.error(request, "Chipta to'lanmagan. Kirishga ruxsat berilmaydi.")
         elif ticket.is_used:
             messages.error(request, "Bu chipta allaqachon ishlatilgan.")
-        elif not is_today:
-            messages.error(request, "Bu chipta boshqa kungi seans uchun. Kirishga ruxsat berilmaydi.")
+        elif entry == "early":
+            messages.error(request, "Hali erta: kirish seansdan 2 soat oldin ochiladi.")
+        elif entry == "late":
+            messages.error(request, "Seans tugagan. Kirishga ruxsat berilmaydi.")
         else:
             ticket.is_used = True
             ticket.used_at = timezone.now()
@@ -214,4 +228,4 @@ def verify_ticket(request, code):
             messages.success(request, "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi.")
         return redirect("verify_ticket", code=ticket.code)
 
-    return render(request, "kino/verify.html", {"ticket": ticket, "is_today": is_today})
+    return render(request, "kino/verify.html", {"ticket": ticket, "entry": entry})

@@ -1,7 +1,7 @@
 import uuid
 from django.db import models
 from django.contrib.auth.models import User
-
+from django.utils import timezone
 
 class Cinema(models.Model):
     name = models.CharField("Kinoteatr/Obyekt nomi", max_length=150)
@@ -55,7 +55,7 @@ class Session(models.Model):
     price = models.PositiveIntegerField("Narxi (so'm)")
 
     def __str__(self):
-        return f"{self.movie} - {self.start_time:%d.%m.%Y %H:%M}"
+        return f"{self.movie} - {timezone.localtime(self.start_time):%d.%m.%Y %H:%M}"
 
 
 class Ticket(models.Model):

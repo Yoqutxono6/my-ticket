@@ -1,3 +1,136 @@
-from django.test import TestCase
+from datetime import timedelta
 
-# Create your tests here.
+from django.contrib.auth.models import Group, User
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import Cinema, Hall, Movie, Session, Ticket
+from .views import HOLD_MINUTES
+
+
+class KinoTestBase(TestCase):
+    """Har bir test uchun toza baza: kinoteatr, zal, film, seans va mijoz."""
+
+    def setUp(self):
+        cinema = Cinema.objects.create(name="Test kinoteatr")
+        self.hall = Hall.objects.create(cinema=cinema, name="1-zal", rows=5, seats_per_row=8)
+        self.movie = Movie.objects.create(title="Test film", genre="Drama", duration=100)
+        self.session = Session.objects.create(
+            movie=self.movie, hall=self.hall,
+            start_time=timezone.now() + timedelta(hours=1), price=40000,
+        )
+        self.user = User.objects.create_user("mijoz", password="Kino2026!x")
+        self.client.force_login(self.user)
+
+    def buy(self, *seats):
+        return self.client.post(reverse("session_seats", args=[self.session.pk]),
+                                {"seats": list(seats)})
+
+
+class SeatTests(KinoTestBase):
+    def test_bir_orin_ikki_marta_sotilmaydi(self):
+        self.buy("2-3")
+        other = User.objects.create_user("boshqa", password="Kino2026!x")
+        self.client.force_login(other)
+        self.buy("2-3")
+        self.assertEqual(Ticket.objects.filter(session=self.session, row=2, seat=3).count(), 1)
+
+    def test_zalda_yoq_orin_rad_etiladi(self):
+        self.buy("99-1", "abc", "0-5")
+        self.assertEqual(Ticket.objects.count(), 0)
+
+    def test_chiptaga_narx_yoziladi(self):
+        self.buy("1-1")
+        self.assertEqual(Ticket.objects.get().price, 40000)
+
+    def test_otgan_seansga_chipta_sotilmaydi(self):
+        self.session.start_time = timezone.now() - timedelta(hours=1)
+        self.session.save()
+        self.buy("1-1")
+        self.assertEqual(Ticket.objects.count(), 0)
+
+
+class PaymentTests(KinoTestBase):
+    def test_tolovdan_keyin_chipta_tolangan(self):
+        self.buy("1-1")
+        self.client.post(reverse("payment"))
+        self.assertTrue(Ticket.objects.get().is_paid)
+
+    def test_vaqti_tugagan_band_bekor_qilinadi(self):
+        self.buy("1-1")
+        Ticket.objects.update(created_at=timezone.now() - timedelta(minutes=HOLD_MINUTES + 1))
+        self.client.get(reverse("payment"))
+        self.assertEqual(Ticket.objects.count(), 0)
+
+
+class VerifyTests(KinoTestBase):
+    def setUp(self):
+        super().setUp()
+        self.buy("1-1")
+        self.client.post(reverse("payment"))
+        self.ticket = Ticket.objects.get()
+        self.url = reverse("verify_ticket", args=[self.ticket.code])
+
+    def login_controller(self):
+        controller = User.objects.create_user("kontrolyor", password="Kino2026!x")
+        controller.groups.add(Group.objects.create(name="Kontrolyor"))
+        self.client.force_login(controller)
+
+    def test_mijoz_tekshirish_sahifasini_ocholmaydi(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+
+    def test_kontrolyor_chiptani_ishlatadi(self):
+        self.login_controller()
+        self.client.post(self.url)
+        self.ticket.refresh_from_db()
+        self.assertTrue(self.ticket.is_used)
+
+    def test_ishlatilgan_chipta_qayta_otmaydi(self):
+        self.login_controller()
+        self.client.post(self.url)
+        first_time = Ticket.objects.get().used_at
+        self.client.post(self.url)
+        self.assertEqual(Ticket.objects.get().used_at, first_time)
+
+    def test_yarim_tundan_keyingi_seansga_kechqurun_kiradi(self):
+        # 23:50 da kelgan tomoshabin 00:20 dagi seansga kira olishi kerak
+        self.session.start_time = timezone.now() + timedelta(minutes=30)
+        self.session.save()
+        self.login_controller()
+        self.client.post(self.url)
+        self.ticket.refresh_from_db()
+        self.assertTrue(self.ticket.is_used)
+
+    def test_juda_erta_kelgan_chipta_otmaydi(self):
+        self.session.start_time = timezone.now() + timedelta(days=2)
+        self.session.save()
+        self.login_controller()
+        self.client.post(self.url)
+        self.ticket.refresh_from_db()
+        self.assertFalse(self.ticket.is_used)
+
+
+    def test_tugagan_seans_chiptasi_otmaydi(self):
+        self.login_controller()
+        self.session.start_time = timezone.now() - timedelta(hours=3)
+        self.session.save()
+        self.client.post(self.url)
+        self.ticket.refresh_from_db()
+        self.assertFalse(self.ticket.is_used)
+
+
+class RegisterTests(TestCase):
+    def test_oddiy_parol_ozbekcha_xato_beradi(self):
+        response = self.client.post(reverse("register"), {
+            "username": "yangi", "password1": "12345678", "password2": "12345678",
+        })
+        self.assertContains(response, "juda oddiy")
+        self.assertFalse(User.objects.filter(username="yangi").exists())
+
+    def test_royxatdan_otgach_avtomatik_kiradi(self):
+        response = self.client.post(reverse("register"), {
+            "username": "yangi", "password1": "Kino2026!x", "password2": "Kino2026!x",
+        }, follow=True)
+        self.assertTrue(response.context["user"].is_authenticated)

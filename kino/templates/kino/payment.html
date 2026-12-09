@@ -2,47 +2,58 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-6 col-lg-5">
-    <h2 class="mb-4 text-center">To'lov qilish</h2>
+    <h2 class="mb-4 text-center">To'lov</h2>
 
     {% if tickets %}
+    <div class="alert alert-warning text-center">
+      O'rinlar siz uchun band qilingan. Qolgan vaqt: <strong id="timer">--:--</strong>
+    </div>
+
     <div class="card shadow-sm border-0 mb-4">
-      <div class="card-body bg-light rounded">
-        <h5 class="text-center mb-3">Buyurtma ma'lumotlari</h5>
+      <div class="card-body rounded">
+        <h5 class="text-center mb-3">Buyurtma</h5>
         {% for t in tickets %}
         <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
-          <span>{{ t.session.movie.title }} ({{ t.row }}-qator, {{ t.seat }}-o'rin)</span>
-          <strong>{{ t.session.price }} so'm</strong>
+          <span>
+            {{ t.session.movie.title }}<br>
+            <small class="text-secondary">{{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.session.hall.name }} · {{ t.row }}-qator, {{ t.seat }}-o'rin</small>
+          </span>
+          <strong>{{ t.price }} so'm</strong>
         </div>
         {% endfor %}
         <div class="d-flex justify-content-between mt-3">
-          <span class="fs-5">Jami to'lov:</span>
+          <span class="fs-5">Jami:</span>
           <span class="fs-5 fw-bold text-success">{{ total }} so'm</span>
         </div>
       </div>
     </div>
 
-    <div class="card shadow border-0">
-      <div class="card-body p-4">
-        <h5 class="mb-4 text-center">Karta ma'lumotlarini kiriting</h5>
-        <form method="post">
-          {% csrf_token %}
-          <div class="mb-3">
-            <label class="form-label">Karta raqami</label>
-            <input type="text" class="form-control form-control-lg" placeholder="8600 1234 5678 9012" maxlength="19" required>
-          </div>
-          <div class="row mb-4">
-            <div class="col-6">
-              <label class="form-label">Amal qilish muddati</label>
-              <input type="text" class="form-control form-control-lg" placeholder="00/00" maxlength="5" required>
-            </div>
-          </div>
-          <button class="btn btn-success btn-lg w-100 fw-bold">To'lash</button>
-        </form>
-      </div>
-    </div>
-    <p class="text-center text-muted small mt-3">Bu loyiha himoyasi uchun test to'lov tizimi. Haqiqiy pul yechilmaydi.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-success btn-lg w-100 fw-bold">To'lovni tasdiqlash</button>
+    </form>
+    <p class="text-center text-muted small mt-3">
+      Test rejimi: karta ma'lumotlari so'ralmaydi va haqiqiy pul yechilmaydi.
+      Haqiqiy to'lov (Payme, Click) keyingi bosqichda ulanadi.
+    </p>
+
+    <script>
+      (function () {
+        var left = {{ seconds_left }};
+        var el = document.getElementById('timer');
+        function tick() {
+          if (left <= 0) { el.textContent = '00:00'; location.reload(); return; }
+          var m = Math.floor(left / 60), s = left % 60;
+          el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+          left--;
+          setTimeout(tick, 1000);
+        }
+        tick();
+      })();
+    </script>
     {% else %}
     <div class="alert alert-info text-center">To'lanishi kerak bo'lgan chipta yo'q.</div>
+    <div class="text-center"><a class="btn btn-outline-secondary" href="{% url 'movie_list' %}">Afishaga qaytish</a></div>
     {% endif %}
   </div>
 </div>

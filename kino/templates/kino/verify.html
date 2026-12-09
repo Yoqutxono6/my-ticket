@@ -9,10 +9,15 @@
         CHIPTA ALLAQACHON ISHLATILGAN<br>
         <small>{{ ticket.used_at|date:"d.m.Y H:i" }}</small>
     </div>
-{% elif not is_today %}
+{% elif entry == "early" %}
     <div class="alert alert-warning fs-5">
-        BOSHQA KUNGI SEANS<br>
-        <small>Chipta {{ ticket.session.start_time|date:"d.m.Y" }} kuni uchun</small>
+        HALI ERTA<br>
+        <small>Seans {{ ticket.session.start_time|date:"d.m.Y H:i" }} da. Kirish 2 soat oldin ochiladi.</small>
+    </div>
+{% elif entry == "late" %}
+    <div class="alert alert-danger fs-5">
+        SEANS TUGAGAN<br>
+        <small>Seans {{ ticket.session.start_time|date:"d.m.Y H:i" }} da bo'lgan.</small>
     </div>
 {% else %}
     <div class="alert alert-success fs-5">CHIPTA YAROQLI</div>
@@ -28,7 +33,7 @@
     </div>
 </div>
 
-{% if ticket.is_paid and not ticket.is_used and is_today %}
+{% if ticket.is_paid and not ticket.is_used and entry == "ok" %}
 <form method="post">
     {% csrf_token %}
     <button class="btn btn-danger btn-lg w-100">Kirishga ruxsat</button>
