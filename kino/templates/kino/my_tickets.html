@@ -7,7 +7,7 @@
         <div>
             <strong>{{ t.session.movie.title }}</strong><br>
             {{ t.session.hall.cinema.name|default:"" }} · {{ t.session.hall.name }}<br>
-            {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.row }}-qator, {{ t.seat }}-o'rin · {{ t.price }} so'm<br>
+            {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.row }}-qator, {{ t.seat }}-o'rin · {{ t.price|floatformat:"0g" }} so'm<br>
             {% if t.is_used %}
                 <span class="badge bg-secondary">Ishlatilgan</span>
             {% elif t.is_paid %}

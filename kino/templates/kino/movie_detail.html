@@ -30,7 +30,7 @@
     <li class="list-group-item d-flex justify-content-between align-items-center">
         <span>
             <strong>{{ s.hall.cinema.name|default:"Kinoteatr" }}</strong> · {{ s.hall.name }}<br>
-            <span class="text-muted">🕒 {{ s.start_time|date:"d.m.Y H:i" }}</span> · <strong>{{ s.price }} so'm</strong>
+            <span class="text-muted">🕒 {{ s.start_time|date:"d.m.Y H:i" }}</span> · <strong>{{ s.price|floatformat:"0g" }} so'm</strong>
         </span>
         <a href="{% url 'session_seats' s.pk %}" class="btn btn-danger btn-sm">Joy tanlash</a>
     </li>
@@ -46,7 +46,7 @@
     <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
         <span>
             <strong>{{ s.hall.cinema.name|default:"Kinoteatr" }}</strong> · {{ s.hall.name }}<br>
-            <small class="text-muted">{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.price }} so'm</small>
+            <small class="text-muted">{{ s.start_time|date:"d.m.Y H:i" }} · {{ s.price|floatformat:"0g" }} so'm</small>
         </span>
         <span class="badge bg-secondary">Yakunlangan</span>
     </li>

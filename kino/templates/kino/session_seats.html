@@ -1,32 +1,64 @@
 {% extends "kino/base.html" %}
 {% block content %}
+<style>
+  .seat-map { overflow-x: auto; padding-bottom: .5rem; }
+  .seat-row { display: flex; align-items: center; gap: .25rem; margin-bottom: .4rem; width: max-content; margin-inline: auto; }
+  .row-num { width: 24px; text-align: right; margin-right: .35rem; color: var(--bs-secondary-color); font-size: .85rem; }
+  .seat { min-width: 36px; padding: .25rem 0; }
+  .scroll-hint { display: none; }
+  @media (max-width: 576px) {
+    .seat { min-width: 26px; font-size: .7rem; padding: .2rem 0; }
+    .seat-row { gap: .15rem; }
+    .scroll-hint { display: block; }
+  }
+</style>
+
 <a href="{% url 'movie_detail' session.movie.pk %}" class="btn btn-link mb-2">← Orqaga</a>
 <h3>{{ session.movie.title }}</h3>
-<p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall.name }} · {{ session.price }} so'm</p>
+<p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall }} · {{ session.price|floatformat:"0g" }} so'm</p>
 
 <div class="text-center mb-3 p-2 bg-dark text-white rounded">EKRAN</div>
+<p class="scroll-hint small text-muted text-center">Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring ↔</p>
 
-<form method="post">
+<form method="post" id="seat-form">
     {% csrf_token %}
-    <div class="overflow-auto pb-2">
+    <div class="seat-map">
     {% for row in rows %}
-        <div class="d-flex align-items-center mb-2">
-            <span class="me-2 text-muted" style="width:28px">{{ row.number }}</span>
-            <div class="d-flex gap-1">
+        <div class="seat-row">
+            <span class="row-num">{{ row.number }}</span>
             {% for seat in row.seats %}
                 <input type="checkbox" class="btn-check" name="seats"
                        id="s{{ row.number }}-{{ seat.num }}"
                        value="{{ row.number }}-{{ seat.num }}"
                        {% if seat.taken %}disabled{% endif %}>
-                <label class="btn btn-sm {% if seat.taken %}btn-secondary{% else %}btn-outline-success{% endif %}"
-                       style="min-width:38px"
+                <label class="btn btn-sm seat {% if seat.taken %}btn-secondary{% else %}btn-outline-success{% endif %}"
                        for="s{{ row.number }}-{{ seat.num }}">{{ seat.num }}</label>
             {% endfor %}
-            </div>
         </div>
     {% endfor %}
     </div>
     <p class="small text-muted mt-3">Yashil kontur: bo'sh · Kulrang: band · To'ldirilgan yashil: siz tanlagan</p>
-    <button class="btn btn-danger">Tanlangan o'rinlarni band qilish</button>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <button class="btn btn-danger" id="book-btn" disabled>Tanlangan o'rinlarni band qilish</button>
+        <span id="summary" class="fw-semibold">O'rin tanlang</span>
+    </div>
 </form>
+
+<script>
+  (function () {
+    var price = {{ session.price }};
+    var boxes = document.querySelectorAll('#seat-form input[name=seats]');
+    var btn = document.getElementById('book-btn');
+    var summary = document.getElementById('summary');
+    function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function update() {
+      var n = document.querySelectorAll('#seat-form input[name=seats]:checked').length;
+      btn.disabled = n === 0;
+      summary.textContent = n === 0 ? "O'rin tanlang" : n + " ta o'rin · Jami: " + fmt(n * price) + " so'm";
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+    update();
+  })();
+</script>
 {% endblock %}

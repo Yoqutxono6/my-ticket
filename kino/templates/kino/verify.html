@@ -28,7 +28,7 @@
         <h5 class="card-title">{{ ticket.session.movie.title }}</h5>
         <p class="mb-1">{{ ticket.session.hall.cinema.name|default:"" }} · {{ ticket.session.hall.name }}</p>
         <p class="mb-1">{{ ticket.session.start_time|date:"d.m.Y H:i" }}</p>
-        <p class="mb-1"><strong>{{ ticket.row }}-qator, {{ ticket.seat }}-o'rin</strong> · {{ ticket.price }} so'm</p>
+        <p class="mb-1"><strong>{{ ticket.row }}-qator, {{ ticket.seat }}-o'rin</strong> · {{ ticket.price|floatformat:"0g" }} so'm</p>
         <p class="mb-0 text-secondary">Egasi: {{ ticket.user.username }}</p>
     </div>
 </div>
