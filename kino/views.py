@@ -1,11 +1,12 @@
 import io
-from datetime import timedelta
+from datetime import date, timedelta
 
 import qrcode
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import IntegrityError, transaction
+from django.db.models import Count, Prefetch
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -31,30 +32,86 @@ def is_controller(user):
     )
 
 
-def movie_list(request):
-    movies = Movie.objects.filter(is_archived=False)
+UZ_WEEKDAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
+UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
+             "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 
+
+def date_strip(selected, days=14):
+    """Afisha tepasidagi 14 kunlik sana tasmasi."""
+    today = timezone.localdate()
+    strip = []
+    for i in range(days):
+        d = today + timedelta(days=i)
+        strip.append({
+            "date": d,
+            "iso": d.isoformat(),
+            "day": d.day,
+            "weekday": "Bugun" if i == 0 else UZ_WEEKDAYS[d.weekday()],
+            "month": UZ_MONTHS[d.month - 1],
+            "weekend": d.weekday() >= 5,
+            "active": d == selected,
+        })
+    return strip
+
+
+def movie_list(request):
     q = request.GET.get("q", "").strip()
     cinema_id = request.GET.get("cinema", "").strip()
     cat = request.GET.get("cat", "").strip()
+    sana = request.GET.get("sana", "").strip()
 
+    # Tanlangan sana (noto'g'ri bo'lsa e'tiborsiz qoldiriladi)
+    selected_date = None
+    try:
+        selected_date = date.fromisoformat(sana) if sana else None
+    except ValueError:
+        selected_date = None
+
+    # Kelgusi seanslar: har bir film kartochkasi uchun narx, sana va joy shulardan olinadi
+    upcoming = (Session.objects.filter(start_time__gte=timezone.now())
+                .select_related("hall__cinema")
+                .annotate(sold=Count("ticket"))
+                .order_by("start_time"))
+    if cinema_id.isdigit():
+        upcoming = upcoming.filter(hall__cinema_id=int(cinema_id))
+    if selected_date:
+        upcoming = upcoming.filter(start_time__date=selected_date)
+
+    movies = Movie.objects.filter(is_archived=False)
     if q:
         movies = movies.filter(title__icontains=q)
-    if cinema_id.isdigit():
-        movies = movies.filter(
-            session__hall__cinema_id=int(cinema_id),
-            session__start_time__gte=timezone.now(),
-        ).distinct()
     if cat in dict(Movie.CATEGORY_CHOICES):
         movies = movies.filter(category=cat)
+    if cinema_id.isdigit() or selected_date:
+        movies = movies.filter(session__in=upcoming).distinct()
+    movies = movies.prefetch_related(Prefetch("session_set", queryset=upcoming, to_attr="upcoming"))
+
+    cards = []
+    for movie in movies:
+        sessions = movie.upcoming
+        movie.next_session = sessions[0] if sessions else None
+        if movie.next_session:
+            t = timezone.localtime(movie.next_session.start_time)
+            movie.next_label = f"{t.day} {UZ_MONTHS[t.month - 1]}, {t:%H:%M}"
+        movie.min_price = min((s.price for s in sessions), default=None)
+        movie.cinema_count = len({s.hall.cinema_id for s in sessions})
+        movie.sold_out = bool(sessions) and all(
+            s.sold >= s.hall.rows * s.hall.seats_per_row for s in sessions)
+        cards.append(movie)
+    # Seansi bor filmlar oldinda, eng yaqin seans bo'yicha
+    cards.sort(key=lambda m: (m.next_session is None,
+                              m.next_session.start_time if m.next_session else timezone.now()))
 
     context = {
-        "movies": movies,
+        "movies": cards,
         "cinemas": Cinema.objects.all(),
         "categories": Movie.CATEGORY_CHOICES,
+        "days": date_strip(selected_date),
         "q": q,
         "selected_cinema": int(cinema_id) if cinema_id.isdigit() else None,
         "selected_cat": cat,
+        "selected_date": selected_date,
     }
     return render(request, "kino/movie_list.html", context)
 

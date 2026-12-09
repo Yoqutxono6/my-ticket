@@ -3,6 +3,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
 
+
 class Cinema(models.Model):
     name = models.CharField("Kinoteatr/Obyekt nomi", max_length=150)
     address = models.CharField("Manzil", max_length=250, blank=True)
@@ -29,6 +30,7 @@ class Movie(models.Model):
     genre = models.CharField("Janr/Yo'nalish", max_length=100)
     duration = models.PositiveIntegerField("Davomiyligi (daqiqa)")
     age_limit = models.PositiveIntegerField("Yosh chegarasi", default=0)
+    poster = models.ImageField("Poster (rasm)", upload_to="posters/", blank=True)
     trailer_url = models.URLField("Treyler havolasi (YouTube)", blank=True)
     soundtrack_title = models.CharField("Saundtrek nomi", max_length=200, blank=True)
     soundtrack_url = models.URLField("Saundtrek havolasi", blank=True)

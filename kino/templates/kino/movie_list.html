@@ -1,56 +1,129 @@
 {% extends "kino/base.html" %}
 {% block content %}
+<style>
+  .chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+  .chip { flex: 0 0 auto; padding: .4rem 1rem; border-radius: 999px; border: 1px solid var(--card-border);
+          background: var(--card); color: var(--ink); text-decoration: none; font-size: .95rem; white-space: nowrap; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .days { display: flex; gap: .35rem; overflow-x: auto; padding: .25rem 0 .5rem; }
+  .day { flex: 0 0 auto; width: 58px; padding: .35rem 0; text-align: center; border-radius: .75rem;
+         text-decoration: none; color: var(--ink); border: 1px solid transparent; }
+  .day small { display: block; font-size: .72rem; color: var(--muted); }
+  .day strong { font-size: 1.15rem; }
+  .day.weekend small { color: var(--accent); }
+  .day:hover { border-color: var(--card-border); background: var(--card); }
+  .day.active { background: var(--accent); color: #fff; }
+  .day.active small { color: #fff; }
+
+  .poster-wrap { position: relative; }
+  .movie-poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; }
+  .poster-wrap .movie-banner { aspect-ratio: 2 / 3; height: auto; }
+  .age-pill { position: absolute; top: .6rem; right: .6rem; background: rgba(0,0,0,.65); color: #fff;
+              font-size: .75rem; font-weight: 600; padding: .15rem .5rem; border-radius: 999px; }
+  .soldout { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.72); color: #fff;
+             text-align: center; font-weight: 600; padding: .45rem; font-size: .9rem; }
+  .card-date { font-size: .85rem; color: var(--accent); font-weight: 600; }
+  .card-place { font-size: .85rem; color: var(--muted); }
+  .card-price { font-weight: 700; }
+  @media (max-width: 576px) {
+    .movie-card .card-body { padding: .7rem; }
+    .movie-card .card-title { font-size: .98rem; }
+  }
+</style>
+
 <div class="hero">
-    <h2 class="mb-1">Bugun kinoga boramizmi?</h2>
-    <p class="mb-0">my.ticket – kino, konsert va tadbirlar chiptalari bir joyda</p>
+    <h2 class="mb-1">Bugun qayerga boramiz?</h2>
+    <p class="mb-0">my.ticket – kino, konsert, sport va madaniy tadbirlar chiptalari bir joyda</p>
 </div>
 
+{# Turkum tugmalari #}
+<div class="chips mb-3">
+    <a href="?{% if selected_date %}sana={{ selected_date|date:'Y-m-d' }}{% endif %}"
+       class="chip {% if not selected_cat %}active{% endif %}">Barcha tadbirlar</a>
+    {% for key, label in categories %}
+    <a href="?cat={{ key }}{% if selected_date %}&sana={{ selected_date|date:'Y-m-d' }}{% endif %}"
+       class="chip {% if key == selected_cat %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{# 14 kunlik sana tasmasi #}
+<div class="days mb-3">
+    {% for d in days %}
+    <a href="{% if d.active %}?{% if selected_cat %}cat={{ selected_cat }}{% endif %}{% else %}?sana={{ d.iso }}{% if selected_cat %}&cat={{ selected_cat }}{% endif %}{% endif %}"
+       class="day {% if d.weekend %}weekend{% endif %} {% if d.active %}active{% endif %}"
+       title="{{ d.day }} {{ d.month }}">
+        <small>{{ d.weekday }}</small>
+        <strong>{{ d.day }}</strong>
+    </a>
+    {% endfor %}
+</div>
+
+{# Qidiruv va kinoteatr #}
 <form method="get" class="row g-2 mb-4">
-    <div class="col-12 col-md-4">
-        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nomini qidiring...">
+    {% if selected_cat %}<input type="hidden" name="cat" value="{{ selected_cat }}">{% endif %}
+    {% if selected_date %}<input type="hidden" name="sana" value="{{ selected_date|date:'Y-m-d' }}">{% endif %}
+    <div class="col-12 col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Tadbir nomini qidiring...">
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-7 col-md-3">
         <select name="cinema" class="form-select">
-            <option value="">Barcha kinoteatrlar</option>
+            <option value="">Barcha joylar</option>
             {% for c in cinemas %}
             <option value="{{ c.pk }}" {% if c.pk == selected_cinema %}selected{% endif %}>{{ c.name }}</option>
             {% endfor %}
         </select>
     </div>
-    <div class="col-6 col-md-2">
-        <select name="cat" class="form-select">
-            <option value="">Hammasi</option>
-            {% for key, label in categories %}
-            <option value="{{ key }}" {% if key == selected_cat %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-12 col-md-3 d-flex gap-2">
+    <div class="col-5 col-md-3 d-flex gap-2">
         <button class="btn btn-danger flex-fill">Qidirish</button>
-        <a href="{% url 'movie_list' %}" class="btn btn-outline-dark">Tozalash</a>
+        <a href="{% url 'movie_list' %}" class="btn btn-outline-dark" title="Filtrlarni tozalash">✕</a>
     </div>
 </form>
 
+{% if selected_date %}
+<p class="text-muted mb-3">{{ selected_date|date:"d.m.Y" }} kungi tadbirlar</p>
+{% endif %}
+
 <div class="row">
     {% for movie in movies %}
-    <div class="col-12 col-md-6 col-lg-4 mb-4">
-        <div class="card movie-card h-100">
-            <div class="movie-banner {% cycle 'g1' 'g2' 'g3' 'g4' %}">{{ movie.title|slice:":1" }}</div>
-            <div class="card-body">
-                <h5 class="card-title">{{ movie.title }}</h5>
-                <p class="mb-2">
-                    <span class="badge badge-genre">{{ movie.get_category_display }}</span>
-                    <span class="badge badge-dur">{{ movie.duration }} daqiqa</span>
-                    <span class="badge badge-age">{{ movie.age_limit }}+</span>
-                </p>
-                <p class="text-secondary small mb-2">{{ movie.genre }}</p>
-                <p class="card-text text-secondary">{{ movie.description|truncatechars:110 }}</p>
-                <a href="{% url 'movie_detail' movie.pk %}" class="btn btn-danger">Seanslarni ko'rish</a>
+    <div class="col-6 col-md-4 col-lg-3 mb-4">
+        <div class="card movie-card h-100 position-relative">
+            <div class="poster-wrap">
+                {% if movie.poster %}
+                <img src="{{ movie.poster.url }}" alt="{{ movie.title }} posteri" class="movie-poster" loading="lazy">
+                {% else %}
+                <div class="movie-banner {% cycle 'g1' 'g2' 'g3' 'g4' %}">{{ movie.title|slice:":1" }}</div>
+                {% endif %}
+                <span class="age-pill">{{ movie.age_limit }}+</span>
+                {% if movie.sold_out %}<div class="soldout">Chiptalar tugagan</div>{% endif %}
+            </div>
+            <div class="card-body d-flex flex-column">
+                {% if movie.next_session %}
+                <div class="card-date mb-1">{{ movie.next_label }}</div>
+                {% endif %}
+                <h5 class="card-title mb-1">
+                    <a href="{% url 'movie_detail' movie.pk %}" class="stretched-link text-reset text-decoration-none">{{ movie.title }}</a>
+                </h5>
+                <div class="card-place mb-2">
+                    {{ movie.get_category_display }}
+                    {% if movie.cinema_count == 1 %} · {{ movie.next_session.hall.cinema.name }}
+                    {% elif movie.cinema_count > 1 %} · {{ movie.cinema_count }} ta joyda{% endif %}
+                </div>
+                <div class="mt-auto">
+                    {% if movie.min_price is not None %}
+                    <span class="card-price">{{ movie.min_price|floatformat:"0g" }} so'm dan</span>
+                    {% else %}
+                    <span class="text-muted small">Seanslar tez orada</span>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
     {% empty %}
-    <p>Hech narsa topilmadi.</p>
+    <div class="col-12">
+        <div class="alert alert-light border text-center">Bu tanlov bo'yicha tadbir topilmadi. Boshqa sana yoki turkumni tanlang.</div>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}

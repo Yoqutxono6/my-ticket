@@ -134,3 +134,32 @@ class RegisterTests(TestCase):
             "username": "yangi", "password1": "Kino2026!x", "password2": "Kino2026!x",
         }, follow=True)
         self.assertTrue(response.context["user"].is_authenticated)
+
+
+class AfishaTests(KinoTestBase):
+    def test_kartochkada_eng_arzon_narx(self):
+        Session.objects.create(movie=self.movie, hall=self.hall,
+                               start_time=timezone.now() + timedelta(days=1), price=30000)
+        response = self.client.get(reverse("movie_list"))
+        self.assertContains(response, "30 000 so'm dan")
+
+    def test_sana_boyicha_filtr(self):
+        other = Movie.objects.create(title="Boshqa kun filmi", genre="Drama", duration=90)
+        Session.objects.create(movie=other, hall=self.hall,
+                               start_time=timezone.now() + timedelta(days=5), price=20000)
+        sana = timezone.localdate(timezone.now() + timedelta(days=5)).isoformat()
+        response = self.client.get(reverse("movie_list"), {"sana": sana})
+        self.assertContains(response, "Boshqa kun filmi")
+        self.assertNotContains(response, "Test film")
+
+    def test_notogri_sana_xato_bermaydi(self):
+        response = self.client.get(reverse("movie_list"), {"sana": "xato"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_toliq_sotilgan_seans_belgisi(self):
+        for row in range(1, self.hall.rows + 1):
+            for seat in range(1, self.hall.seats_per_row + 1):
+                Ticket.objects.create(user=self.user, session=self.session, row=row, seat=seat,
+                                      price=40000, is_paid=True)
+        response = self.client.get(reverse("movie_list"))
+        self.assertContains(response, "Chiptalar tugagan")
