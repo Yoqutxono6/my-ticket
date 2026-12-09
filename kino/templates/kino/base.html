@@ -1,9 +1,10 @@
+{% load i18n %}
 <!DOCTYPE html>
-<html lang="uz" data-bs-theme="light">
+{% get_current_language as LANG %}<html lang="{{ LANG }}" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>my.ticket – Mening chiptam</title>
+    <title>my.ticket – {% translate "Mening chiptam" %}</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
     <script>
     (function () {
@@ -85,6 +86,13 @@
         .accordion-button { background: var(--card); color: var(--ink); font-weight: 500; }
         .accordion-button:not(.collapsed) { background: var(--card-border); color: var(--heading); }
         .accordion-body { color: var(--ink); }
+        .lang-switch { display: inline-flex; border: 1px solid var(--card-border); border-radius: 999px; overflow: hidden; }
+        .lang-switch button { border: 0; background: transparent; color: var(--ink); font-size: .8rem; font-weight: 600;
+                              padding: .3rem .6rem; line-height: 1; }
+        .lang-switch button + button { border-left: 1px solid var(--card-border); }
+        .lang-switch button:hover { color: var(--accent); }
+        .lang-switch button.active { background: var(--accent); color: #fff; }
+        [data-bs-theme="dark"] .offcanvas .btn-close { filter: invert(1) grayscale(1) brightness(2); }
         .site-footer { border-top: 3px solid var(--nav-border); background: var(--nav-bg); color: var(--ink); }
         .site-footer h6 { font-weight: 700; margin-bottom: .75rem; }
         .site-footer a { color: var(--ink); text-decoration: none; }
@@ -98,16 +106,16 @@
     <div class="container-fluid px-3">
         <div class="d-flex align-items-center gap-3">
             <button class="btn btn-menu" type="button" data-bs-toggle="offcanvas"
-                    data-bs-target="#sideMenu" aria-controls="sideMenu" aria-label="Menyu">☰</button>
+                    data-bs-target="#sideMenu" aria-controls="sideMenu" aria-label="{% translate "Menyu" %}">☰</button>
             <a class="navbar-brand fw-bold m-0" href="{% url 'movie_list' %}">🎟️ my<span class="dot">.</span>ticket</a>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <button type="button" id="themeBtn" class="btn btn-theme btn-sm" aria-label="Rejimni almashtirish">🌙</button>
+            <button type="button" id="themeBtn" class="btn btn-theme btn-sm" aria-label="{% translate "Rejimni almashtirish" %}">🌙</button>
             {% if user.is_authenticated %}
                 <span class="username small d-none d-md-inline fw-semibold">{{ user.username }}</span>
             {% else %}
-                <a class="btn btn-outline-dark btn-sm" href="{% url 'login' %}">Kirish</a>
-                <a class="btn btn-danger btn-sm d-none d-sm-inline-block" href="{% url 'register' %}">Ro'yxatdan o'tish</a>
+                <a class="btn btn-outline-dark btn-sm" href="{% url 'login' %}">{% translate "Kirish" %}</a>
+                <a class="btn btn-danger btn-sm d-none d-sm-inline-block" href="{% url 'register' %}">{% translate "Ro'yxatdan o'tish" %}</a>
             {% endif %}
         </div>
     </div>
@@ -116,28 +124,40 @@
 <div class="offcanvas offcanvas-start" tabindex="-1" id="sideMenu" aria-labelledby="sideMenuLabel">
     <div class="offcanvas-header">
         <h5 class="offcanvas-title fw-bold" id="sideMenuLabel">🎟️ my<span style="color:var(--accent)">.</span>ticket</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Yopish"></button>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            {# Til almashtirish: UZ | RU | EN #}
+            <form action="{% url 'set_language' %}" method="post" class="lang-switch" aria-label="{% translate "Til" %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% get_available_languages as LANGS %}
+                {% for code, name in LANGS %}
+                <button type="submit" name="language" value="{{ code }}" title="{{ name }}"
+                        class="{% if code == LANG %}active{% endif %}">{{ code|upper }}</button>
+                {% endfor %}
+            </form>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% translate "Yopish" %}"></button>
+        </div>
     </div>
     <div class="offcanvas-body">
         <div class="list-group list-group-flush">
-            <a class="list-group-item list-group-item-action" href="{% url 'movie_list' %}">🎬 Afisha</a>
-            <a class="list-group-item list-group-item-action" href="{% url 'cinema_list' %}">🏢 Kinoteatrlar</a>
-            <a class="list-group-item list-group-item-action" href="{% url 'faq' %}">❓ Ko'p beriladigan savollar</a>
-            <a class="list-group-item list-group-item-action" href="{% url 'refund' %}">↩️ Chiptani qaytarish</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'movie_list' %}">🎬 {% translate "Afisha" %}</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'cinema_list' %}">🏢 {% translate "Kinoteatrlar" %}</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'faq' %}">❓ {% translate "Ko'p beriladigan savollar" %}</a>
+            <a class="list-group-item list-group-item-action" href="{% url 'refund' %}">↩️ {% translate "Chiptani qaytarish" %}</a>
             {% if user.is_authenticated %}
-                <a class="list-group-item list-group-item-action" href="{% url 'my_tickets' %}">🎫 Mening chiptalarim</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'my_tickets' %}">🎫 {% translate "Mening chiptalarim" %}</a>
                 {% if user.is_staff %}
-                    <a class="list-group-item list-group-item-action" href="/admin/">⚙️ Admin panel</a>
+                    <a class="list-group-item list-group-item-action" href="/admin/">⚙️ {% translate "Admin panel" %}</a>
                 {% endif %}
             {% else %}
-                <a class="list-group-item list-group-item-action" href="{% url 'login' %}">Kirish</a>
-                <a class="list-group-item list-group-item-action" href="{% url 'register' %}">Ro'yxatdan o'tish</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'login' %}">{% translate "Kirish" %}</a>
+                <a class="list-group-item list-group-item-action" href="{% url 'register' %}">{% translate "Ro'yxatdan o'tish" %}</a>
             {% endif %}
         </div>
         {% if user.is_authenticated %}
         <form method="post" action="{% url 'logout' %}" class="mt-4">
             {% csrf_token %}
-            <button class="btn btn-danger w-100">Chiqish ({{ user.username }})</button>
+            <button class="btn btn-danger w-100">{% translate "Chiqish" %} ({{ user.username }})</button>
         </form>
         {% endif %}
     </div>
@@ -155,36 +175,36 @@
         <div class="row g-4">
             <div class="col-md-4">
                 <div class="fw-bold fs-5 mb-2">🎟️ my<span class="dot">.</span>ticket</div>
-                <p class="muted mb-0">Kino, konsert, sport va madaniy tadbirlarga onlayn chipta: o'rinni tanlang, to'lang va QR-chiptani telefoningizda ko'rsating.</p>
+                <p class="muted mb-0">{% translate "Kino, konsert, sport va madaniy tadbirlarga onlayn chipta: o'rinni tanlang, to'lang va QR-chiptani telefoningizda ko'rsating." %}</p>
             </div>
             <div class="col-6 col-md-2">
-                <h6>Sahifalar</h6>
+                <h6>{% translate "Sahifalar" %}</h6>
                 <ul class="list-unstyled small mb-0">
-                    <li class="mb-1"><a href="{% url 'movie_list' %}">Afisha</a></li>
-                    <li class="mb-1"><a href="{% url 'cinema_list' %}">Kinoteatrlar</a></li>
-                    <li class="mb-1"><a href="{% url 'my_tickets' %}">Mening chiptalarim</a></li>
+                    <li class="mb-1"><a href="{% url 'movie_list' %}">{% translate "Afisha" %}</a></li>
+                    <li class="mb-1"><a href="{% url 'cinema_list' %}">{% translate "Kinoteatrlar" %}</a></li>
+                    <li class="mb-1"><a href="{% url 'my_tickets' %}">{% translate "Mening chiptalarim" %}</a></li>
                 </ul>
             </div>
             <div class="col-6 col-md-3">
-                <h6>Ma'lumot</h6>
+                <h6>{% translate "Ma'lumot" %}</h6>
                 <ul class="list-unstyled small mb-0">
-                    <li class="mb-1"><a href="{% url 'faq' %}">Ko'p beriladigan savollar</a></li>
-                    <li class="mb-1"><a href="{% url 'refund' %}">Chiptani qaytarish qoidalari</a></li>
+                    <li class="mb-1"><a href="{% url 'faq' %}">{% translate "Ko'p beriladigan savollar" %}</a></li>
+                    <li class="mb-1"><a href="{% url 'refund' %}">{% translate "Chiptani qaytarish qoidalari" %}</a></li>
                 </ul>
             </div>
             <div class="col-md-3">
-                <h6>Aloqa</h6>
+                <h6>{% translate "Aloqa" %}</h6>
                 <ul class="list-unstyled small mb-0">
                     <li class="mb-1">📞 <a href="tel:+998710000000">+998 71 000 00 00</a></li>
                     <li class="mb-1">✉️ <a href="mailto:info@myticket.example">info@myticket.example</a></li>
-                    <li class="mb-1">🕘 Har kuni 09:00 – 22:00</li>
+                    <li class="mb-1">🕘 {% translate "Har kuni 09:00 – 22:00" %}</li>
                 </ul>
             </div>
         </div>
         <hr>
         <div class="d-flex flex-column flex-md-row justify-content-between gap-2 muted">
-            <span>© {% now "Y" %} my.ticket — o'quv loyihasi. Aloqa ma'lumotlari namunaviy, to'lov test rejimida.</span>
-            <span>Film posterlari namuna sifatida ishlatilgan, mualliflik huquqi egalariga tegishli.</span>
+            <span>© {% now "Y" %} my.ticket — {% translate "o'quv loyihasi. Aloqa ma'lumotlari namunaviy, to'lov test rejimida." %}</span>
+            <span>{% translate "Film posterlari namuna sifatida ishlatilgan, mualliflik huquqi egalariga tegishli." %}</span>
         </div>
     </div>
 </footer>

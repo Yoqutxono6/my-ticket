@@ -238,3 +238,34 @@ class HomeSectionsTests(KinoTestBase):
         response = self.client.get(reverse("movie_list"), {"q": "Test"})
         self.assertEqual(response.context["sections"], [])
         self.assertNotContains(response, "Barcha tadbirlar</h4>")
+
+
+class LanguageTests(KinoTestBase):
+    """Til almashtirish: UZ / RU / EN."""
+
+    def switch(self, lang):
+        return self.client.post(reverse("set_language"), {"language": lang, "next": "/"})
+
+    def test_standart_til_ozbekcha(self):
+        response = self.client.get(reverse("movie_list"))
+        self.assertContains(response, "Bugun qayerga boramiz?")
+        self.assertContains(response, 'lang="uz"')
+
+    def test_ruschaga_otish(self):
+        self.switch("ru")
+        response = self.client.get(reverse("movie_list"))
+        self.assertContains(response, "Куда пойдём сегодня?")
+        self.assertContains(response, "от 40")  # narx: "от 40 000 сум"
+        self.assertContains(response, 'lang="ru"')
+
+    def test_inglizchaga_otish(self):
+        self.switch("en")
+        response = self.client.get(reverse("movie_detail", args=[self.movie.pk]))
+        self.assertContains(response, "Buy tickets")
+        self.assertContains(response, "Showtimes")
+
+    def test_xabarlar_ham_tarjima_qilinadi(self):
+        self.switch("en")
+        self.buy("1-1")
+        response = self.client.get(reverse("payment"))
+        self.assertContains(response, "seat(s) held for")

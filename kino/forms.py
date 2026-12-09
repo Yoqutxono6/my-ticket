@@ -1,4 +1,5 @@
 from django.contrib.auth.forms import UserCreationForm
+from django.utils.translation import get_language, gettext_lazy as _
 
 # Django'ning inglizcha xabarlari -> o'zbekcha
 UZ_MESSAGES = {
@@ -32,17 +33,19 @@ class RegisterForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].label = "Foydalanuvchi nomi"
-        self.fields["username"].help_text = "Harf va raqamlar, 150 belgigacha. Masalan: ali_2006"
-        self.fields["password1"].label = "Parol"
-        self.fields["password1"].help_text = (
+        self.fields["username"].label = _("Foydalanuvchi nomi")
+        self.fields["username"].help_text = _("Harf va raqamlar, 150 belgigacha. Masalan: ali_2006")
+        self.fields["password1"].label = _("Parol")
+        self.fields["password1"].help_text = _(
             "Kamida 8 ta belgi, faqat raqamdan iborat bo'lmasin, "
             "juda oddiy bo'lmasin va nomingizga o'xshamasin."
         )
-        self.fields["password2"].label = "Parolni takrorlang"
-        self.fields["password2"].help_text = "Xuddi shu parolni yana bir marta yozing."
+        self.fields["password2"].label = _("Parolni takrorlang")
+        self.fields["password2"].help_text = _("Xuddi shu parolni yana bir marta yozing.")
 
     def full_clean(self):
         super().full_clean()
+        if not (get_language() or "uz").startswith("uz"):
+            return  # rus va ingliz tilida Django'ning o'z tarjimalari ishlatiladi
         for field, errors in self.errors.items():
             errors[:] = [to_uzbek(e) for e in errors]

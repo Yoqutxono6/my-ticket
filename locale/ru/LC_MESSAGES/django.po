@@ -1,0 +1,853 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 15:33+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: kino/forms.py:36
+msgid "Foydalanuvchi nomi"
+msgstr "Имя пользователя"
+
+#: kino/forms.py:37
+msgid "Harf va raqamlar, 150 belgigacha. Masalan: ali_2006"
+msgstr "Буквы и цифры, до 150 символов. Например: ali_2006"
+
+#: kino/forms.py:38
+msgid "Parol"
+msgstr "Пароль"
+
+#: kino/forms.py:40
+msgid ""
+"Kamida 8 ta belgi, faqat raqamdan iborat bo'lmasin, juda oddiy bo'lmasin va "
+"nomingizga o'xshamasin."
+msgstr ""
+"Не менее 8 символов, не только цифры, не слишком простой и не похожий на имя"
+" пользователя."
+
+#: kino/forms.py:43
+msgid "Parolni takrorlang"
+msgstr "Повторите пароль"
+
+#: kino/forms.py:44
+msgid "Xuddi shu parolni yana bir marta yozing."
+msgstr "Введите тот же пароль ещё раз."
+
+#: kino/models.py:23
+msgid "Kino"
+msgstr "Кино"
+
+#: kino/models.py:24
+msgid "Konsert"
+msgstr "Концерт"
+
+#: kino/models.py:25
+msgid "Sport"
+msgstr "Спорт"
+
+#: kino/models.py:26
+msgid "Madaniy tadbir"
+msgstr "Культурное событие"
+
+#: kino/templates/kino/_movie_card.html:10
+#: kino/templates/kino/movie_detail.html:84
+msgid "Chiptalar tugagan"
+msgstr "Билеты распроданы"
+
+#: kino/templates/kino/_movie_card.html:22
+#, python-format
+msgid "%(n)s ta joyda"
+msgid_plural "%(n)s ta joyda"
+msgstr[0] "в %(n)s месте"
+msgstr[1] "в %(n)s местах"
+
+#: kino/templates/kino/_movie_card.html:26
+#, python-format
+msgid "%(price)s so'm dan"
+msgstr "от %(price)s сум"
+
+#: kino/templates/kino/_movie_card.html:28
+msgid "Seanslar tez orada"
+msgstr "Сеансы скоро"
+
+#: kino/templates/kino/base.html:7
+msgid "Mening chiptam"
+msgstr "Мой билет"
+
+#: kino/templates/kino/base.html:109
+msgid "Menyu"
+msgstr "Меню"
+
+#: kino/templates/kino/base.html:113
+msgid "Rejimni almashtirish"
+msgstr "Сменить тему"
+
+#: kino/templates/kino/base.html:117 kino/templates/kino/base.html:153
+#: kino/templates/registration/login.html:4
+#: kino/templates/registration/login.html:8
+#: kino/templates/registration/register.html:10
+msgid "Kirish"
+msgstr "Войти"
+
+#: kino/templates/kino/base.html:118 kino/templates/kino/base.html:154
+#: kino/templates/registration/register.html:4
+#: kino/templates/registration/register.html:8
+msgid "Ro'yxatdan o'tish"
+msgstr "Регистрация"
+
+#: kino/templates/kino/base.html:129
+msgid "Til"
+msgstr "Язык"
+
+#: kino/templates/kino/base.html:138
+msgid "Yopish"
+msgstr "Закрыть"
+
+#: kino/templates/kino/base.html:143 kino/templates/kino/base.html:183
+msgid "Afisha"
+msgstr "Афиша"
+
+#: kino/templates/kino/base.html:144 kino/templates/kino/base.html:184
+#: kino/templates/kino/cinema_list.html:4
+msgid "Kinoteatrlar"
+msgstr "Кинотеатры"
+
+#: kino/templates/kino/base.html:145 kino/templates/kino/base.html:191
+#: kino/templates/kino/faq.html:5
+msgid "Ko'p beriladigan savollar"
+msgstr "Частые вопросы"
+
+#: kino/templates/kino/base.html:146
+msgid "Chiptani qaytarish"
+msgstr "Возврат билета"
+
+#: kino/templates/kino/base.html:148 kino/templates/kino/base.html:185
+#: kino/templates/kino/my_tickets.html:4
+msgid "Mening chiptalarim"
+msgstr "Мои билеты"
+
+#: kino/templates/kino/base.html:150
+msgid "Admin panel"
+msgstr "Админ-панель"
+
+#: kino/templates/kino/base.html:160
+msgid "Chiqish"
+msgstr "Выйти"
+
+#: kino/templates/kino/base.html:178
+msgid ""
+"Kino, konsert, sport va madaniy tadbirlarga onlayn chipta: o'rinni tanlang, "
+"to'lang va QR-chiptani telefoningizda ko'rsating."
+msgstr ""
+"Онлайн-билеты в кино, на концерты, спортивные и культурные события: выберите"
+" место, оплатите и покажите QR-билет на телефоне."
+
+#: kino/templates/kino/base.html:181
+msgid "Sahifalar"
+msgstr "Страницы"
+
+#: kino/templates/kino/base.html:189
+msgid "Ma'lumot"
+msgstr "Информация"
+
+#: kino/templates/kino/base.html:192 kino/templates/kino/refund.html:5
+msgid "Chiptani qaytarish qoidalari"
+msgstr "Правила возврата билетов"
+
+#: kino/templates/kino/base.html:196
+msgid "Aloqa"
+msgstr "Контакты"
+
+#: kino/templates/kino/base.html:200
+msgid "Har kuni 09:00 – 22:00"
+msgstr "Ежедневно 09:00 – 22:00"
+
+#: kino/templates/kino/base.html:206
+msgid "o'quv loyihasi. Aloqa ma'lumotlari namunaviy, to'lov test rejimida."
+msgstr "учебный проект. Контактные данные условные, оплата в тестовом режиме."
+
+#: kino/templates/kino/base.html:207
+msgid ""
+"Film posterlari namuna sifatida ishlatilgan, mualliflik huquqi egalariga "
+"tegishli."
+msgstr ""
+"Постеры фильмов использованы как пример, права принадлежат правообладателям."
+
+#: kino/templates/kino/cinema_list.html:16
+msgid "Zallar soni"
+msgstr "Количество залов"
+
+#: kino/templates/kino/cinema_list.html:18
+msgid "Shu kinoteatrdagi filmlar"
+msgstr "Фильмы в этом кинотеатре"
+
+#: kino/templates/kino/cinema_list.html:20
+#: kino/templates/kino/cinema_list.html:23
+msgid "Xaritada"
+msgstr "На карте"
+
+#: kino/templates/kino/cinema_list.html:30
+msgid "Kinoteatrlar hali qo'shilmagan."
+msgstr "Кинотеатры ещё не добавлены."
+
+#: kino/templates/kino/faq.html:6
+msgid "my.ticket'da chipta olish, to'lash va tadbirga kirish haqida."
+msgstr "О покупке билетов на my.ticket, оплате и входе на мероприятие."
+
+#: kino/templates/kino/faq.html:10
+msgid "Chiptani qanday sotib olaman?"
+msgstr "Как купить билет?"
+
+#: kino/templates/kino/faq.html:12
+msgid ""
+"Afishadan tadbirni tanlang, kerakli kun va seansni bosing, zal sxemasidan "
+"o'rin belgilang va \"Tanlangan o'rinlarni band qilish\" tugmasini bosing. "
+"Keyin to'lov sahifasida to'lovni tasdiqlang. Chipta \"Mening chiptalarim\" "
+"bo'limida QR-kod bilan paydo bo'ladi."
+msgstr ""
+"Выберите событие в афише, нужный день и сеанс, отметьте места на схеме зала "
+"и нажмите «Забронировать выбранные места». Затем подтвердите оплату на "
+"странице оплаты. Билет с QR-кодом появится в разделе «Мои билеты»."
+
+#: kino/templates/kino/faq.html:16
+msgid "Ro'yxatdan o'tish shartmi?"
+msgstr "Нужна ли регистрация?"
+
+#: kino/templates/kino/faq.html:18
+msgid ""
+"Ha. Afisha va tadbirlarni hamma ko'ra oladi, lekin o'rin band qilish uchun "
+"akkaunt kerak: chiptalaringiz shu akkauntda saqlanadi. Ro'yxatdan o'tgach, "
+"sayt sizni avtomatik ravishda tizimga kiritadi."
+msgstr ""
+"Да. Афишу и события видят все, но для бронирования мест нужен аккаунт: ваши "
+"билеты хранятся в нём. После регистрации сайт автоматически выполнит вход."
+
+#: kino/templates/kino/faq.html:22
+msgid "Band qilingan o'rin qancha vaqt saqlanadi?"
+msgstr "Сколько времени держится бронь?"
+
+#: kino/templates/kino/faq.html:24
+#, python-format
+msgid ""
+"%(hold_minutes)s daqiqa. Shu vaqt ichida to'lov qilinmasa, o'rin avtomatik "
+"bo'shaydi va boshqa tomoshabinlar uni olishi mumkin. Qolgan vaqt to'lov "
+"sahifasida ko'rsatib turiladi."
+msgstr ""
+"%(hold_minutes)s минут. Если за это время оплата не поступит, место "
+"автоматически освободится и его смогут купить другие зрители. Оставшееся "
+"время показано на странице оплаты."
+
+#: kino/templates/kino/faq.html:28
+msgid "Qanday to'lash mumkin?"
+msgstr "Как оплатить?"
+
+#: kino/templates/kino/faq.html:30
+msgid ""
+"Hozir to'lov test rejimida ishlaydi: karta ma'lumotlari so'ralmaydi va "
+"haqiqiy pul yechilmaydi. Payme va Click orqali to'lov keyingi bosqichda "
+"ulanadi."
+msgstr ""
+"Сейчас оплата работает в тестовом режиме: данные карты не запрашиваются и "
+"реальные деньги не списываются. Оплата через Payme и Click будет подключена "
+"на следующем этапе."
+
+#: kino/templates/kino/faq.html:34
+msgid "Tadbirga qanday kiraman?"
+msgstr "Как пройти на мероприятие?"
+
+#: kino/templates/kino/faq.html:36
+msgid ""
+"Kirishda \"Mening chiptalarim\" bo'limidagi QR-kodni telefoningizda "
+"ko'rsating. Kontrolyor uni skanerlaydi va kirishga ruxsat beradi. Har bir "
+"chipta faqat bir marta ishlatiladi. Kirish seans boshlanishidan 2 soat oldin"
+" ochiladi."
+msgstr ""
+"На входе покажите QR-код из раздела «Мои билеты» на телефоне. Контролёр "
+"отсканирует его и пропустит вас. Каждый билет используется только один раз. "
+"Вход открывается за 2 часа до начала сеанса."
+
+#: kino/templates/kino/faq.html:40
+msgid "Yosh chegarasi nimani anglatadi?"
+msgstr "Что означает возрастное ограничение?"
+
+#: kino/templates/kino/faq.html:42
+msgid ""
+"Har bir tadbirning posterida \"0+\", \"12+\" kabi belgi bor. Bu tadbir qaysi"
+" yoshdan tavsiya etilishini bildiradi. Kinoteatr yosh chegarasiga rioya "
+"qilishni so'rashi mumkin."
+msgstr ""
+"На постере каждого события есть отметка «0+», «12+» и т. п. Она показывает, "
+"с какого возраста рекомендуется событие. Кинотеатр может попросить соблюдать"
+" возрастное ограничение."
+
+#: kino/templates/kino/faq.html:46
+msgid "Chiptani qaytarsa bo'ladimi?"
+msgstr "Можно ли вернуть билет?"
+
+#: kino/templates/kino/faq.html:48
+#, python-format
+msgid ""
+"Batafsil ma'lumot <a href=\"%(refund_url)s\">Chiptani qaytarish "
+"qoidalari</a> sahifasida."
+msgstr ""
+"Подробнее на странице <a href=\"%(refund_url)s\">Правила возврата "
+"билетов</a>."
+
+#: kino/templates/kino/movie_detail.html:29
+#: kino/templates/kino/payment.html:57
+msgid "Afishaga qaytish"
+msgstr "Назад к афише"
+
+#: kino/templates/kino/movie_detail.html:47
+#, python-format
+msgid "%(n)s ta seans"
+msgid_plural "%(n)s ta seans"
+msgstr[0] "%(n)s сеанс"
+msgstr[1] "%(n)s сеанса"
+
+#: kino/templates/kino/movie_detail.html:49
+#: kino/templates/kino/movie_detail.html:90
+#: kino/templates/kino/my_tickets.html:11 kino/templates/kino/payment.html:22
+#: kino/templates/kino/payment.html:27
+#: kino/templates/kino/session_seats.html:19
+#: kino/templates/kino/session_seats.html:55
+#: kino/templates/kino/verify.html:32
+msgid "so'm"
+msgstr "сум"
+
+#: kino/templates/kino/movie_detail.html:52
+#, python-format
+msgid "%(d)s daqiqa"
+msgstr "%(d)s мин"
+
+#: kino/templates/kino/movie_detail.html:56
+msgid "Chipta xarid qilish"
+msgstr "Купить билет"
+
+#: kino/templates/kino/movie_detail.html:58
+msgid "Treyler"
+msgstr "Трейлер"
+
+#: kino/templates/kino/movie_detail.html:61
+msgid "Saundtrek"
+msgstr "Саундтрек"
+
+#: kino/templates/kino/movie_detail.html:69
+msgid "Seanslar"
+msgstr "Сеансы"
+
+#: kino/templates/kino/movie_detail.html:106
+msgid "Faol seanslar hozircha yo'q. Tez orada qo'shiladi."
+msgstr "Активных сеансов пока нет. Скоро добавим."
+
+#: kino/templates/kino/movie_detail.html:111
+msgid "Tavsif"
+msgstr "Описание"
+
+#: kino/templates/kino/movie_detail.html:117
+msgid "Qayerda o'tadi"
+msgstr "Где проходит"
+
+#: kino/templates/kino/movie_detail.html:125
+msgid "Xaritada ko'rish"
+msgstr "Показать на карте"
+
+#: kino/templates/kino/movie_detail.html:134
+msgid "O'xshash tadbirlar"
+msgstr "Похожие события"
+
+#: kino/templates/kino/movie_detail.html:147
+msgid "Bo'lib o'tgan seanslar"
+msgstr "Прошедшие сеансы"
+
+#: kino/templates/kino/movie_detail.html:152
+msgid "Yakunlangan"
+msgstr "Завершён"
+
+#: kino/templates/kino/movie_list.html:7
+msgid "Bugun qayerga boramiz?"
+msgstr "Куда пойдём сегодня?"
+
+#: kino/templates/kino/movie_list.html:8
+msgid "kino, konsert, sport va madaniy tadbirlar chiptalari bir joyda"
+msgstr "билеты в кино, на концерты, спорт и культурные события в одном месте"
+
+#: kino/templates/kino/movie_list.html:14
+#: kino/templates/kino/movie_list.html:72
+msgid "Barcha tadbirlar"
+msgstr "Все события"
+
+#: kino/templates/kino/movie_list.html:38
+msgid "Tadbir nomini qidiring..."
+msgstr "Поиск по названию..."
+
+#: kino/templates/kino/movie_list.html:42
+msgid "Barcha joylar"
+msgstr "Все площадки"
+
+#: kino/templates/kino/movie_list.html:49
+msgid "Qidirish"
+msgstr "Найти"
+
+#: kino/templates/kino/movie_list.html:50
+msgid "Filtrlarni tozalash"
+msgstr "Сбросить фильтры"
+
+#: kino/templates/kino/movie_list.html:62
+msgid "Hammasi"
+msgstr "Все"
+
+#: kino/templates/kino/movie_list.html:75
+#, python-format
+msgid "%(day)s kungi tadbirlar"
+msgstr "События на %(day)s"
+
+#: kino/templates/kino/movie_list.html:85
+msgid ""
+"Bu tanlov bo'yicha tadbir topilmadi. Boshqa sana yoki turkumni tanlang."
+msgstr ""
+"По этому запросу событий не найдено. Выберите другую дату или категорию."
+
+#: kino/templates/kino/my_tickets.html:11 kino/templates/kino/payment.html:20
+#: kino/templates/kino/verify.html:32
+#, python-format
+msgid "%(row)s-qator, %(seat)s-o'rin"
+msgstr "ряд %(row)s, место %(seat)s"
+
+#: kino/templates/kino/my_tickets.html:13
+msgid "Ishlatilgan"
+msgstr "Использован"
+
+#: kino/templates/kino/my_tickets.html:15
+msgid "To'langan"
+msgstr "Оплачен"
+
+#: kino/templates/kino/my_tickets.html:17
+msgid "To'lanmagan"
+msgstr "Не оплачен"
+
+#: kino/templates/kino/my_tickets.html:18
+msgid "To'lash"
+msgstr "Оплатить"
+
+#: kino/templates/kino/my_tickets.html:21
+msgid "Tekshirish sahifasi"
+msgstr "Страница проверки"
+
+#: kino/templates/kino/my_tickets.html:30
+msgid "Sizda hali chipta yo'q."
+msgstr "У вас пока нет билетов."
+
+#: kino/templates/kino/payment.html:6
+msgid "To'lov"
+msgstr "Оплата"
+
+#: kino/templates/kino/payment.html:10
+msgid "O'rinlar siz uchun band qilingan. Qolgan vaqt:"
+msgstr "Места забронированы для вас. Осталось времени:"
+
+#: kino/templates/kino/payment.html:15
+msgid "Buyurtma"
+msgstr "Заказ"
+
+#: kino/templates/kino/payment.html:26
+#: kino/templates/kino/session_seats.html:54
+msgid "Jami"
+msgstr "Итого"
+
+#: kino/templates/kino/payment.html:34
+msgid "To'lovni tasdiqlash"
+msgstr "Подтвердить оплату"
+
+#: kino/templates/kino/payment.html:37
+msgid ""
+"Test rejimi: karta ma'lumotlari so'ralmaydi va haqiqiy pul yechilmaydi."
+msgstr ""
+"Тестовый режим: данные карты не запрашиваются, реальные деньги не "
+"списываются."
+
+#: kino/templates/kino/payment.html:38
+msgid "Haqiqiy to'lov (Payme, Click) keyingi bosqichda ulanadi."
+msgstr "Реальная оплата (Payme, Click) будет подключена позже."
+
+#: kino/templates/kino/payment.html:56
+msgid "To'lanishi kerak bo'lgan chipta yo'q."
+msgstr "Нет билетов к оплате."
+
+#: kino/templates/kino/refund.html:6
+msgid ""
+"Namunaviy qoidalar (o'quv loyihasi). Haqiqiy xizmatda ular kinoteatrlar "
+"bilan kelishiladi."
+msgstr ""
+"Примерные правила (учебный проект). В реальном сервисе они согласуются с "
+"кинотеатрами."
+
+#: kino/templates/kino/refund.html:11
+msgid "Seansgacha qolgan vaqt"
+msgstr "Время до сеанса"
+
+#: kino/templates/kino/refund.html:11
+msgid "Qaytariladigan summa"
+msgstr "Сумма возврата"
+
+#: kino/templates/kino/refund.html:14
+msgid "24 soatdan ko'p"
+msgstr "Более 24 часов"
+
+#: kino/templates/kino/refund.html:15
+msgid "3 soatdan 24 soatgacha"
+msgstr "От 3 до 24 часов"
+
+#: kino/templates/kino/refund.html:16
+msgid "3 soatdan kam yoki seans boshlangan"
+msgstr "Менее 3 часов или сеанс начался"
+
+#: kino/templates/kino/refund.html:16
+msgid "Qaytarilmaydi"
+msgstr "Не возвращается"
+
+#: kino/templates/kino/refund.html:21
+msgid "Qachon pul to'liq qaytariladi"
+msgstr "Когда деньги возвращаются полностью"
+
+#: kino/templates/kino/refund.html:23
+msgid "Tadbir bekor qilinsa yoki boshqa kunga ko'chirilsa."
+msgstr "Если событие отменено или перенесено на другой день."
+
+#: kino/templates/kino/refund.html:24
+msgid ""
+"Texnik nosozlik tufayli bitta o'rin ikki marta sotilgan bo'lsa (tizimda "
+"bunga yo'l qo'yilmaydi, lekin shunday bo'lsa ham)."
+msgstr ""
+"Если из-за технического сбоя одно место продано дважды (система этого не "
+"допускает, но на всякий случай)."
+
+#: kino/templates/kino/refund.html:27
+msgid "Qaytarib bo'lmaydigan holatlar"
+msgstr "Когда возврат невозможен"
+
+#: kino/templates/kino/refund.html:29
+msgid "Chipta allaqachon ishlatilgan bo'lsa (QR-kod kirishda skanerlangan)."
+msgstr "Если билет уже использован (QR-код отсканирован на входе)."
+
+#: kino/templates/kino/refund.html:30
+msgid "Tomoshabin seansga kechikib kelgan bo'lsa."
+msgstr "Если зритель опоздал на сеанс."
+
+#: kino/templates/kino/refund.html:33
+msgid "Qanday murojaat qilinadi"
+msgstr "Как обратиться"
+
+#: kino/templates/kino/refund.html:34
+msgid ""
+"Hozircha chiptani qaytarish aloqa markazi orqali amalga oshiriladi: <a "
+"href=\"tel:+998710000000\">+998 71 000 00 00</a> (har kuni 09:00 – 22:00). "
+"Murojaatda film nomi, seans vaqti va o'rningizni ayting: ular \"Mening "
+"chiptalarim\" bo'limida. Onlayn qaytarish tugmasi keyingi versiyada "
+"qo'shiladi."
+msgstr ""
+"Пока возврат оформляется через контакт-центр: <a "
+"href=\"tel:+998710000000\">+998 71 000 00 00</a> (ежедневно 09:00 – 22:00). "
+"Назовите фильм, время сеанса и ваше место: они указаны в разделе «Мои "
+"билеты». Кнопка онлайн-возврата появится в следующей версии."
+
+#: kino/templates/kino/session_seats.html:17
+msgid "Orqaga"
+msgstr "Назад"
+
+#: kino/templates/kino/session_seats.html:21
+msgid "EKRAN"
+msgstr "ЭКРАН"
+
+#: kino/templates/kino/session_seats.html:22
+msgid "Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring"
+msgstr "Прокрутите зал в сторону, чтобы увидеть все места"
+
+#: kino/templates/kino/session_seats.html:41
+msgid ""
+"Yashil kontur: bo'sh · Kulrang: band · To'ldirilgan yashil: siz tanlagan"
+msgstr "Зелёная рамка: свободно · Серый: занято · Зелёный: ваш выбор"
+
+#: kino/templates/kino/session_seats.html:44
+msgid "Tanlangan o'rinlarni band qilish"
+msgstr "Забронировать выбранные места"
+
+#: kino/templates/kino/session_seats.html:45
+#: kino/templates/kino/session_seats.html:52
+msgid "O'rin tanlang"
+msgstr "Выберите место"
+
+#: kino/templates/kino/session_seats.html:53
+msgid "ta o'rin"
+msgstr "мест(а)"
+
+#: kino/templates/kino/verify.html:4
+msgid "Chiptani tekshirish"
+msgstr "Проверка билета"
+
+#: kino/templates/kino/verify.html:7
+msgid "CHIPTA TO'LANMAGAN. Kirishga ruxsat berilmaydi."
+msgstr "БИЛЕТ НЕ ОПЛАЧЕН. Вход запрещён."
+
+#: kino/templates/kino/verify.html:10
+msgid "CHIPTA ALLAQACHON ISHLATILGAN"
+msgstr "БИЛЕТ УЖЕ ИСПОЛЬЗОВАН"
+
+#: kino/templates/kino/verify.html:15
+msgid "HALI ERTA"
+msgstr "ЕЩЁ РАНО"
+
+#: kino/templates/kino/verify.html:16
+#, python-format
+msgid "Seans %(t)s da. Kirish 2 soat oldin ochiladi."
+msgstr "Сеанс в %(t)s. Вход открывается за 2 часа."
+
+#: kino/templates/kino/verify.html:20
+msgid "SEANS TUGAGAN"
+msgstr "СЕАНС ЗАВЕРШЁН"
+
+#: kino/templates/kino/verify.html:21
+#, python-format
+msgid "Seans %(t)s da bo'lgan."
+msgstr "Сеанс был в %(t)s."
+
+#: kino/templates/kino/verify.html:24
+msgid "CHIPTA YAROQLI"
+msgstr "БИЛЕТ ДЕЙСТВИТЕЛЕН"
+
+#: kino/templates/kino/verify.html:33
+msgid "Egasi"
+msgstr "Владелец"
+
+#: kino/templates/kino/verify.html:40
+msgid "Kirishga ruxsat"
+msgstr "Пропустить"
+
+#: kino/templates/registration/login.html:10
+msgid "Akkauntingiz yo'qmi?"
+msgstr "Нет аккаунта?"
+
+#: kino/templates/registration/login.html:10
+msgid "Ro'yxatdan o'ting"
+msgstr "Зарегистрируйтесь"
+
+#: kino/templates/registration/login.html:12
+#: kino/templates/registration/register.html:12
+msgid "Ko'rsatish"
+msgstr "Показать"
+
+#: kino/templates/registration/login.html:13
+#: kino/templates/registration/register.html:13
+msgid "Yashirish"
+msgstr "Скрыть"
+
+#: kino/templates/registration/register.html:10
+msgid "Akkauntingiz bormi?"
+msgstr "Уже есть аккаунт?"
+
+#: kino/views.py:36
+msgctxt "hafta kuni"
+msgid "Du"
+msgstr "Пн"
+
+#: kino/views.py:36
+msgctxt "hafta kuni"
+msgid "Se"
+msgstr "Вт"
+
+#: kino/views.py:37
+msgctxt "hafta kuni"
+msgid "Ch"
+msgstr "Ср"
+
+#: kino/views.py:37
+msgctxt "hafta kuni"
+msgid "Pa"
+msgstr "Чт"
+
+#: kino/views.py:38
+msgctxt "hafta kuni"
+msgid "Ju"
+msgstr "Пт"
+
+#: kino/views.py:38
+msgctxt "hafta kuni"
+msgid "Sh"
+msgstr "Сб"
+
+#: kino/views.py:39
+msgctxt "hafta kuni"
+msgid "Ya"
+msgstr "Вс"
+
+#: kino/views.py:40
+msgctxt "oy"
+msgid "yanvar"
+msgstr "января"
+
+#: kino/views.py:40
+msgctxt "oy"
+msgid "fevral"
+msgstr "февраля"
+
+#: kino/views.py:40
+msgctxt "oy"
+msgid "mart"
+msgstr "марта"
+
+#: kino/views.py:41
+msgctxt "oy"
+msgid "aprel"
+msgstr "апреля"
+
+#: kino/views.py:41
+msgctxt "oy"
+msgid "may"
+msgstr "мая"
+
+#: kino/views.py:41
+msgctxt "oy"
+msgid "iyun"
+msgstr "июня"
+
+#: kino/views.py:42
+msgctxt "oy"
+msgid "iyul"
+msgstr "июля"
+
+#: kino/views.py:42
+msgctxt "oy"
+msgid "avgust"
+msgstr "августа"
+
+#: kino/views.py:42
+msgctxt "oy"
+msgid "sentabr"
+msgstr "сентября"
+
+#: kino/views.py:43
+msgctxt "oy"
+msgid "oktabr"
+msgstr "октября"
+
+#: kino/views.py:43
+msgctxt "oy"
+msgid "noyabr"
+msgstr "ноября"
+
+#: kino/views.py:43
+msgctxt "oy"
+msgid "dekabr"
+msgstr "декабря"
+
+#: kino/views.py:56 kino/views.py:130
+msgid "Bugun"
+msgstr "Сегодня"
+
+#: kino/views.py:133
+msgid "Dam olish kunlari"
+msgstr "Выходные"
+
+#: kino/views.py:139
+msgid "Bolalar uchun"
+msgstr "Детям"
+
+#: kino/views.py:139
+msgid "Multfilmlar va oilaviy tadbirlar"
+msgstr "Мультфильмы и семейные события"
+
+#: kino/views.py:203
+msgctxt "hafta kuni"
+msgid "Dushanba"
+msgstr "понедельник"
+
+#: kino/views.py:203
+msgctxt "hafta kuni"
+msgid "Seshanba"
+msgstr "вторник"
+
+#: kino/views.py:204
+msgctxt "hafta kuni"
+msgid "Chorshanba"
+msgstr "среда"
+
+#: kino/views.py:204
+msgctxt "hafta kuni"
+msgid "Payshanba"
+msgstr "четверг"
+
+#: kino/views.py:205
+msgctxt "hafta kuni"
+msgid "Juma"
+msgstr "пятница"
+
+#: kino/views.py:205
+msgctxt "hafta kuni"
+msgid "Shanba"
+msgstr "суббота"
+
+#: kino/views.py:206
+msgctxt "hafta kuni"
+msgid "Yakshanba"
+msgstr "воскресенье"
+
+#: kino/views.py:301
+msgid "Bu seans allaqachon boshlangan yoki o'tib ketgan."
+msgstr "Этот сеанс уже начался или прошёл."
+
+#: kino/views.py:309
+msgid "Noto'g'ri o'rin tanlandi."
+msgstr "Выбрано неверное место."
+
+#: kino/views.py:320
+#, python-format
+msgid "%(row)s-qator, %(seat)s-o'rin allaqachon band qilingan."
+msgstr "Ряд %(row)s, место %(seat)s уже занято."
+
+#: kino/views.py:324
+#, python-format
+msgid ""
+"%(n)s ta o'rin %(m)s daqiqaga band qilindi. Shu vaqt ichida to'lovni amalga "
+"oshiring."
+msgstr "Мест забронировано: %(n)s на %(m)s минут. Оплатите за это время."
+
+#: kino/views.py:349
+msgid "To'lov muvaffaqiyatli amalga oshirildi (test rejimi)."
+msgstr "Оплата прошла успешно (тестовый режим)."
+
+#: kino/views.py:351
+msgid "Band qilish vaqti tugadi. O'rinlarni qaytadan tanlang."
+msgstr "Время брони истекло. Выберите места заново."
+
+#: kino/views.py:404
+msgid "Chipta to'lanmagan. Kirishga ruxsat berilmaydi."
+msgstr "Билет не оплачен. Вход запрещён."
+
+#: kino/views.py:406
+msgid "Bu chipta allaqachon ishlatilgan."
+msgstr "Этот билет уже использован."
+
+#: kino/views.py:408
+msgid "Hali erta: kirish seansdan 2 soat oldin ochiladi."
+msgstr "Ещё рано: вход открывается за 2 часа до сеанса."
+
+#: kino/views.py:410
+msgid "Seans tugagan. Kirishga ruxsat berilmaydi."
+msgstr "Сеанс завершён. Вход запрещён."
+
+#: kino/views.py:415
+msgid "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi."
+msgstr "Вход разрешён. Билет отмечен как использованный."

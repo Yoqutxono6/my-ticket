@@ -1,6 +1,7 @@
 {% extends "kino/base.html" %}
+{% load i18n %}
 {% block content %}
-<h2 class="mb-4">Kinoteatrlar</h2>
+<h2 class="mb-4">{% translate "Kinoteatrlar" %}</h2>
 <div class="row">
     {% for c in cinemas %}
     <div class="col-12 col-md-6 col-lg-4 mb-4">
@@ -12,21 +13,21 @@
                 {% if c.history %}
                 <p class="small mb-3">{{ c.history|truncatechars:220 }}</p>
                 {% endif %}
-                <p class="small text-secondary mb-3">Zallar soni: {{ c.hall_set.all|length }}</p>
+                <p class="small text-secondary mb-3">{% translate "Zallar soni" %}: {{ c.hall_set.all|length }}</p>
                 <div class="d-flex flex-wrap gap-2 mt-auto">
-                    <a href="{% url 'movie_list' %}?cinema={{ c.pk }}" class="btn btn-danger btn-sm">Shu kinoteatrdagi filmlar</a>
+                    <a href="{% url 'movie_list' %}?cinema={{ c.pk }}" class="btn btn-danger btn-sm">{% translate "Shu kinoteatrdagi filmlar" %}</a>
                     {% if c.map_url %}
-                        <a href="{{ c.map_url }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">🗺️ Xaritada</a>
+                        <a href="{{ c.map_url }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">🗺️ {% translate "Xaritada" %}</a>
                     {% elif c.latitude and c.longitude %}
                         <a href="https://www.google.com/maps?q={{ c.latitude|stringformat:'f' }},{{ c.longitude|stringformat:'f' }}"
-                           target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">🗺️ Xaritada</a>
+                           target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">🗺️ {% translate "Xaritada" %}</a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </div>
     {% empty %}
-    <p>Kinoteatrlar hali qo'shilmagan.</p>
+    <p>{% translate "Kinoteatrlar hali qo'shilmagan." %}</p>
     {% endfor %}
 </div>
 {% endblock %}

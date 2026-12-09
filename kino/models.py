@@ -1,5 +1,6 @@
 import uuid
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.models import User
 from django.utils import timezone
 
@@ -19,10 +20,10 @@ class Cinema(models.Model):
 
 class Movie(models.Model):
     CATEGORY_CHOICES = (
-        ('kino', 'Kino'),
-        ('konsert', 'Konsert'),
-        ('sport', 'Sport'),
-        ('madaniyat', 'Madaniy tadbir'),
+        ('kino', _('Kino')),
+        ('konsert', _('Konsert')),
+        ('sport', _('Sport')),
+        ('madaniyat', _('Madaniy tadbir')),
     )
     category = models.CharField("Tadbir turi", max_length=20, choices=CATEGORY_CHOICES, default='kino')
     title = models.CharField("Nomi", max_length=200)

@@ -1,4 +1,5 @@
 {% extends "kino/base.html" %}
+{% load i18n %}
 {% block content %}
 <style>
   .seat-map { overflow-x: auto; padding-bottom: .5rem; }
@@ -13,12 +14,12 @@
   }
 </style>
 
-<a href="{% url 'movie_detail' session.movie.pk %}" class="btn btn-link mb-2">← Orqaga</a>
+<a href="{% url 'movie_detail' session.movie.pk %}" class="btn btn-link mb-2">← {% translate "Orqaga" %}</a>
 <h3>{{ session.movie.title }}</h3>
-<p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall }} · {{ session.price|floatformat:"0g" }} so'm</p>
+<p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall }} · {{ session.price|floatformat:"0g" }} {% translate "so'm" %}</p>
 
-<div class="text-center mb-3 p-2 bg-dark text-white rounded">EKRAN</div>
-<p class="scroll-hint small text-muted text-center">Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring ↔</p>
+<div class="text-center mb-3 p-2 bg-dark text-white rounded">{% translate "EKRAN" %}</div>
+<p class="scroll-hint small text-muted text-center">{% translate "Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring" %} ↔</p>
 
 <form method="post" id="seat-form">
     {% csrf_token %}
@@ -37,17 +38,21 @@
         </div>
     {% endfor %}
     </div>
-    <p class="small text-muted mt-3">Yashil kontur: bo'sh · Kulrang: band · To'ldirilgan yashil: siz tanlagan</p>
+    <p class="small text-muted mt-3">{% translate "Yashil kontur: bo'sh · Kulrang: band · To'ldirilgan yashil: siz tanlagan" %}</p>
 
     <div class="d-flex flex-wrap align-items-center gap-3">
-        <button class="btn btn-danger" id="book-btn" disabled>Tanlangan o'rinlarni band qilish</button>
-        <span id="summary" class="fw-semibold">O'rin tanlang</span>
+        <button class="btn btn-danger" id="book-btn" disabled>{% translate "Tanlangan o'rinlarni band qilish" %}</button>
+        <span id="summary" class="fw-semibold">{% translate "O'rin tanlang" %}</span>
     </div>
 </form>
 
 <script>
   (function () {
     var price = {{ session.price }};
+    var T_PICK = "{% filter escapejs %}{% translate "O'rin tanlang" %}{% endfilter %}";
+    var T_SEATS = "{% filter escapejs %}{% translate "ta o'rin" %}{% endfilter %}";
+    var T_TOTAL = "{% filter escapejs %}{% translate "Jami" %}{% endfilter %}";
+    var T_SUM = "{% filter escapejs %}{% translate "so'm" %}{% endfilter %}";
     var boxes = document.querySelectorAll('#seat-form input[name=seats]');
     var btn = document.getElementById('book-btn');
     var summary = document.getElementById('summary');
@@ -55,7 +60,7 @@
     function update() {
       var n = document.querySelectorAll('#seat-form input[name=seats]:checked').length;
       btn.disabled = n === 0;
-      summary.textContent = n === 0 ? "O'rin tanlang" : n + " ta o'rin · Jami: " + fmt(n * price) + " so'm";
+      summary.textContent = n === 0 ? T_PICK : n + " " + T_SEATS + " · " + T_TOTAL + ": " + fmt(n * price) + " " + T_SUM;
     }
     boxes.forEach(function (b) { b.addEventListener('change', update); });
     update();

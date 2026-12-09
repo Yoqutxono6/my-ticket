@@ -1,13 +1,16 @@
 {% extends "kino/base.html" %}
+{% load i18n %}
 {% block content %}
-<h2>Ro'yxatdan o'tish</h2>
+<h2>{% translate "Ro'yxatdan o'tish" %}</h2>
 <form method="post" class="col-md-6">
     {% csrf_token %}
     {{ form.as_p }}
-    <button class="btn btn-danger">Ro'yxatdan o'tish</button>
+    <button class="btn btn-danger">{% translate "Ro'yxatdan o'tish" %}</button>
 </form>
-<p class="mt-3">Akkauntingiz bormi? <a href="{% url 'login' %}">Kirish</a></p>
+<p class="mt-3">{% translate "Akkauntingiz bormi?" %} <a href="{% url 'login' %}">{% translate "Kirish" %}</a></p>
 <script>
+var T_SHOW = "{% filter escapejs %}{% translate "Ko'rsatish" %}{% endfilter %}";
+var T_HIDE = "{% filter escapejs %}{% translate "Yashirish" %}{% endfilter %}";
 document.querySelectorAll('input[type="password"]').forEach(function (input) {
     var wrap = document.createElement('div');
     wrap.className = 'input-group mb-2';
@@ -18,11 +21,11 @@ document.querySelectorAll('input[type="password"]').forEach(function (input) {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-outline-secondary';
-    btn.textContent = "Ko'rsatish";
+    btn.textContent = T_SHOW;
     btn.addEventListener('click', function () {
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        btn.textContent = show ? 'Yashirish' : "Ko'rsatish";
+        btn.textContent = show ? T_HIDE : T_SHOW;
     });
     wrap.appendChild(btn);
 });

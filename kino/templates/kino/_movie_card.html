@@ -1,12 +1,13 @@
+{% load i18n %}
 <div class="card movie-card h-100 position-relative">
     <div class="poster-wrap">
         {% if movie.poster %}
-        <img src="{{ movie.poster.url }}" alt="{{ movie.title }} posteri" class="movie-poster" loading="lazy">
+        <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" class="movie-poster" loading="lazy">
         {% else %}
         <div class="movie-banner g{{ movie.pk|divisibleby:2|yesno:"1,3" }}">{{ movie.title|slice:":1" }}</div>
         {% endif %}
         <span class="age-pill">{{ movie.age_limit }}+</span>
-        {% if movie.sold_out %}<div class="soldout">Chiptalar tugagan</div>{% endif %}
+        {% if movie.sold_out %}<div class="soldout">{% translate "Chiptalar tugagan" %}</div>{% endif %}
     </div>
     <div class="card-body d-flex flex-column">
         {% if movie.next_session %}
@@ -18,13 +19,13 @@
         <div class="card-place mb-2">
             {{ movie.get_category_display }}
             {% if movie.cinema_count == 1 %} · {{ movie.next_session.hall.cinema.name }}
-            {% elif movie.cinema_count > 1 %} · {{ movie.cinema_count }} ta joyda{% endif %}
+            {% elif movie.cinema_count > 1 %} · {% blocktranslate count n=movie.cinema_count %}{{ n }} ta joyda{% plural %}{{ n }} ta joyda{% endblocktranslate %}{% endif %}
         </div>
         <div class="mt-auto">
             {% if movie.min_price is not None %}
-            <span class="card-price">{{ movie.min_price|floatformat:"0g" }} so'm dan</span>
+            <span class="card-price">{% blocktranslate with price=movie.min_price|floatformat:"0g" %}{{ price }} so'm dan{% endblocktranslate %}</span>
             {% else %}
-            <span class="text-muted small">Seanslar tez orada</span>
+            <span class="text-muted small">{% translate "Seanslar tez orada" %}</span>
             {% endif %}
         </div>
     </div>

@@ -11,6 +11,7 @@ from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _, pgettext_lazy
 
 from .forms import RegisterForm
 from .models import Cinema, Movie, Session, Ticket
@@ -32,9 +33,14 @@ def is_controller(user):
     )
 
 
-UZ_WEEKDAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"]
-UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
-             "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+UZ_WEEKDAYS = [pgettext_lazy("hafta kuni", "Du"), pgettext_lazy("hafta kuni", "Se"),
+               pgettext_lazy("hafta kuni", "Ch"), pgettext_lazy("hafta kuni", "Pa"),
+               pgettext_lazy("hafta kuni", "Ju"), pgettext_lazy("hafta kuni", "Sh"),
+               pgettext_lazy("hafta kuni", "Ya")]
+UZ_MONTHS = [pgettext_lazy("oy", "yanvar"), pgettext_lazy("oy", "fevral"), pgettext_lazy("oy", "mart"),
+             pgettext_lazy("oy", "aprel"), pgettext_lazy("oy", "may"), pgettext_lazy("oy", "iyun"),
+             pgettext_lazy("oy", "iyul"), pgettext_lazy("oy", "avgust"), pgettext_lazy("oy", "sentabr"),
+             pgettext_lazy("oy", "oktabr"), pgettext_lazy("oy", "noyabr"), pgettext_lazy("oy", "dekabr")]
 
 
 def date_strip(selected, days=14):
@@ -47,8 +53,8 @@ def date_strip(selected, days=14):
             "date": d,
             "iso": d.isoformat(),
             "day": d.day,
-            "weekday": "Bugun" if i == 0 else UZ_WEEKDAYS[d.weekday()],
-            "month": UZ_MONTHS[d.month - 1],
+            "weekday": _("Bugun") if i == 0 else str(UZ_WEEKDAYS[d.weekday()]),
+            "month": str(UZ_MONTHS[d.month - 1]),
             "weekend": d.weekday() >= 5,
             "active": d == selected,
         })
@@ -121,16 +127,16 @@ def home_sections():
     today = timezone.localdate()
     saturday, sunday = weekend_dates(today)
     sections = [
-        {"title": "Bugun", "subtitle": date_label_day(today),
+        {"title": _("Bugun"), "subtitle": date_label_day(today),
          "link": f"?sana={today.isoformat()}",
          "movies": section_cards(upcoming_sessions().filter(start_time__date=today))},
-        {"title": "Dam olish kunlari",
+        {"title": _("Dam olish kunlari"),
          "subtitle": f"{saturday.day}–{sunday.day} {UZ_MONTHS[sunday.month - 1]}"
                      if saturday.month == sunday.month else
                      f"{date_label_day(saturday)} – {date_label_day(sunday)}",
          "link": f"?sana={max(saturday, today).isoformat()}",
          "movies": section_cards(upcoming_sessions().filter(start_time__date__in=[saturday, sunday]))},
-        {"title": "Bolalar uchun", "subtitle": "Multfilmlar va oilaviy tadbirlar",
+        {"title": _("Bolalar uchun"), "subtitle": _("Multfilmlar va oilaviy tadbirlar"),
          "link": "",
          "movies": [m for m in section_cards(upcoming_sessions()) if is_for_kids(m)]},
     ]
@@ -194,7 +200,10 @@ def cinema_list(request):
     return render(request, "kino/cinema_list.html", {"cinemas": cinemas})
 
 
-UZ_WEEKDAYS_FULL = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]
+UZ_WEEKDAYS_FULL = [pgettext_lazy("hafta kuni", "Dushanba"), pgettext_lazy("hafta kuni", "Seshanba"),
+                    pgettext_lazy("hafta kuni", "Chorshanba"), pgettext_lazy("hafta kuni", "Payshanba"),
+                    pgettext_lazy("hafta kuni", "Juma"), pgettext_lazy("hafta kuni", "Shanba"),
+                    pgettext_lazy("hafta kuni", "Yakshanba")]
 
 
 def map_link(cinema):
@@ -289,7 +298,7 @@ def session_seats(request, pk):
     session = get_object_or_404(Session.objects.select_related("movie", "hall__cinema"), pk=pk)
 
     if session.start_time < timezone.now():
-        messages.error(request, "Bu seans allaqachon boshlangan yoki o'tib ketgan.")
+        messages.error(request, _("Bu seans allaqachon boshlangan yoki o'tib ketgan."))
         return redirect("movie_detail", pk=session.movie.pk)
 
     if request.method == "POST":
@@ -297,7 +306,7 @@ def session_seats(request, pk):
         for item in request.POST.getlist("seats"):
             place = parse_seat(item, session.hall)
             if place is None:
-                messages.error(request, "Noto'g'ri o'rin tanlandi.")
+                messages.error(request, _("Noto'g'ri o'rin tanlandi."))
                 continue
             row, seat = place
             try:
@@ -308,11 +317,12 @@ def session_seats(request, pk):
                     )
                 bought += 1
             except IntegrityError:
-                messages.error(request, f"{row}-qator, {seat}-o'rin allaqachon band qilingan.")
+                messages.error(request, _("%(row)s-qator, %(seat)s-o'rin allaqachon band qilingan.") % {"row": row, "seat": seat})
         if bought:
             messages.success(
                 request,
-                f"{bought} ta o'rin {HOLD_MINUTES} daqiqaga band qilindi. Shu vaqt ichida to'lovni amalga oshiring.",
+                _("%(n)s ta o'rin %(m)s daqiqaga band qilindi. Shu vaqt ichida to'lovni amalga oshiring.")
+                % {"n": bought, "m": HOLD_MINUTES},
             )
             return redirect("payment")
         return redirect("session_seats", pk=pk)
@@ -336,9 +346,9 @@ def payment(request):
     if request.method == "POST":
         if tickets:
             tickets.update(is_paid=True)
-            messages.success(request, "To'lov muvaffaqiyatli amalga oshirildi (test rejimi).")
+            messages.success(request, _("To'lov muvaffaqiyatli amalga oshirildi (test rejimi)."))
             return redirect("my_tickets")
-        messages.error(request, "Band qilish vaqti tugadi. O'rinlarni qaytadan tanlang.")
+        messages.error(request, _("Band qilish vaqti tugadi. O'rinlarni qaytadan tanlang."))
         return redirect("movie_list")
 
     total = sum(t.price for t in tickets)
@@ -391,18 +401,18 @@ def verify_ticket(request, code):
 
     if request.method == "POST":
         if not ticket.is_paid:
-            messages.error(request, "Chipta to'lanmagan. Kirishga ruxsat berilmaydi.")
+            messages.error(request, _("Chipta to'lanmagan. Kirishga ruxsat berilmaydi."))
         elif ticket.is_used:
-            messages.error(request, "Bu chipta allaqachon ishlatilgan.")
+            messages.error(request, _("Bu chipta allaqachon ishlatilgan."))
         elif entry == "early":
-            messages.error(request, "Hali erta: kirish seansdan 2 soat oldin ochiladi.")
+            messages.error(request, _("Hali erta: kirish seansdan 2 soat oldin ochiladi."))
         elif entry == "late":
-            messages.error(request, "Seans tugagan. Kirishga ruxsat berilmaydi.")
+            messages.error(request, _("Seans tugagan. Kirishga ruxsat berilmaydi."))
         else:
             ticket.is_used = True
             ticket.used_at = timezone.now()
             ticket.save(update_fields=["is_used", "used_at"])
-            messages.success(request, "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi.")
+            messages.success(request, _("Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi."))
         return redirect("verify_ticket", code=ticket.code)
 
     return render(request, "kino/verify.html", {"ticket": ticket, "entry": entry})

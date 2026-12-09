@@ -1,26 +1,27 @@
 {% extends "kino/base.html" %}
+{% load i18n %}
 {% block content %}
-<h2 class="mb-3">Chiptani tekshirish</h2>
+<h2 class="mb-3">{% translate "Chiptani tekshirish" %}</h2>
 
 {% if not ticket.is_paid %}
-    <div class="alert alert-danger fs-5">CHIPTA TO'LANMAGAN. Kirishga ruxsat berilmaydi.</div>
+    <div class="alert alert-danger fs-5">{% translate "CHIPTA TO'LANMAGAN. Kirishga ruxsat berilmaydi." %}</div>
 {% elif ticket.is_used %}
     <div class="alert alert-warning fs-5">
-        CHIPTA ALLAQACHON ISHLATILGAN<br>
+        {% translate "CHIPTA ALLAQACHON ISHLATILGAN" %}<br>
         <small>{{ ticket.used_at|date:"d.m.Y H:i" }}</small>
     </div>
 {% elif entry == "early" %}
     <div class="alert alert-warning fs-5">
-        HALI ERTA<br>
-        <small>Seans {{ ticket.session.start_time|date:"d.m.Y H:i" }} da. Kirish 2 soat oldin ochiladi.</small>
+        {% translate "HALI ERTA" %}<br>
+        <small>{% blocktranslate with t=ticket.session.start_time|date:"d.m.Y H:i" %}Seans {{ t }} da. Kirish 2 soat oldin ochiladi.{% endblocktranslate %}</small>
     </div>
 {% elif entry == "late" %}
     <div class="alert alert-danger fs-5">
-        SEANS TUGAGAN<br>
-        <small>Seans {{ ticket.session.start_time|date:"d.m.Y H:i" }} da bo'lgan.</small>
+        {% translate "SEANS TUGAGAN" %}<br>
+        <small>{% blocktranslate with t=ticket.session.start_time|date:"d.m.Y H:i" %}Seans {{ t }} da bo'lgan.{% endblocktranslate %}</small>
     </div>
 {% else %}
-    <div class="alert alert-success fs-5">CHIPTA YAROQLI</div>
+    <div class="alert alert-success fs-5">{% translate "CHIPTA YAROQLI" %}</div>
 {% endif %}
 
 <div class="card mb-3">
@@ -28,15 +29,15 @@
         <h5 class="card-title">{{ ticket.session.movie.title }}</h5>
         <p class="mb-1">{{ ticket.session.hall.cinema.name|default:"" }} · {{ ticket.session.hall.name }}</p>
         <p class="mb-1">{{ ticket.session.start_time|date:"d.m.Y H:i" }}</p>
-        <p class="mb-1"><strong>{{ ticket.row }}-qator, {{ ticket.seat }}-o'rin</strong> · {{ ticket.price|floatformat:"0g" }} so'm</p>
-        <p class="mb-0 text-secondary">Egasi: {{ ticket.user.username }}</p>
+        <p class="mb-1"><strong>{% blocktranslate with row=ticket.row seat=ticket.seat %}{{ row }}-qator, {{ seat }}-o'rin{% endblocktranslate %}</strong> · {{ ticket.price|floatformat:"0g" }} {% translate "so'm" %}</p>
+        <p class="mb-0 text-secondary">{% translate "Egasi" %}: {{ ticket.user.username }}</p>
     </div>
 </div>
 
 {% if ticket.is_paid and not ticket.is_used and entry == "ok" %}
 <form method="post">
     {% csrf_token %}
-    <button class="btn btn-danger btn-lg w-100">Kirishga ruxsat</button>
+    <button class="btn btn-danger btn-lg w-100">{% translate "Kirishga ruxsat" %}</button>
 </form>
 {% endif %}
 {% endblock %}

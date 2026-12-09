@@ -113,6 +113,9 @@ TIME_ZONE = 'Asia/Tashkent'
 
 USE_I18N = True
 
+# Saytning ruscha va inglizcha tarjimalari shu papkada
+LOCALE_PATHS = [BASE_DIR / 'locale']
+
 USE_TZ = True
 
 

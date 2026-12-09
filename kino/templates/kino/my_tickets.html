@@ -1,32 +1,33 @@
 {% extends "kino/base.html" %}
+{% load i18n %}
 {% block content %}
-<h2 class="mb-4">Mening chiptalarim</h2>
+<h2 class="mb-4">{% translate "Mening chiptalarim" %}</h2>
 <div class="list-group">
     {% for t in tickets %}
     <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
         <div>
             <strong>{{ t.session.movie.title }}</strong><br>
             {{ t.session.hall.cinema.name|default:"" }} · {{ t.session.hall.name }}<br>
-            {{ t.session.start_time|date:"d.m.Y H:i" }} · {{ t.row }}-qator, {{ t.seat }}-o'rin · {{ t.price|floatformat:"0g" }} so'm<br>
+            {{ t.session.start_time|date:"d.m.Y H:i" }} · {% blocktranslate with row=t.row seat=t.seat %}{{ row }}-qator, {{ seat }}-o'rin{% endblocktranslate %} · {{ t.price|floatformat:"0g" }} {% translate "so'm" %}<br>
             {% if t.is_used %}
-                <span class="badge bg-secondary">Ishlatilgan</span>
+                <span class="badge bg-secondary">{% translate "Ishlatilgan" %}</span>
             {% elif t.is_paid %}
-                <span class="badge bg-success">To'langan</span>
+                <span class="badge bg-success">{% translate "To'langan" %}</span>
             {% else %}
-                <span class="badge bg-warning text-dark">To'lanmagan</span>
-                <a href="{% url 'payment' %}">To'lash</a>
+                <span class="badge bg-warning text-dark">{% translate "To'lanmagan" %}</span>
+                <a href="{% url 'payment' %}">{% translate "To'lash" %}</a>
             {% endif %}
             {% if user.is_staff and t.is_paid %}
-                <a class="small ms-2" href="{% url 'verify_ticket' t.code %}">Tekshirish sahifasi</a>
+                <a class="small ms-2" href="{% url 'verify_ticket' t.code %}">{% translate "Tekshirish sahifasi" %}</a>
             {% endif %}
         </div>
         {% if t.is_paid %}
-        <img src="{% url 'ticket_qr' t.code %}" alt="QR-kod" width="110" height="110"
+        <img src="{% url 'ticket_qr' t.code %}" alt="QR" width="110" height="110"
              {% if t.is_used %}style="opacity:.35"{% endif %}>
         {% endif %}
     </div>
     {% empty %}
-    <p>Sizda hali chipta yo'q.</p>
+    <p>{% translate "Sizda hali chipta yo'q." %}</p>
     {% endfor %}
 </div>
 {% endblock %}

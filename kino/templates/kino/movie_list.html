@@ -1,16 +1,17 @@
 {% extends "kino/base.html" %}
+{% load i18n %}
 {% block content %}
 {% include "kino/_card_styles.html" %}
 
 <div class="hero">
-    <h2 class="mb-1">Bugun qayerga boramiz?</h2>
-    <p class="mb-0">my.ticket – kino, konsert, sport va madaniy tadbirlar chiptalari bir joyda</p>
+    <h2 class="mb-1">{% translate "Bugun qayerga boramiz?" %}</h2>
+    <p class="mb-0">my.ticket – {% translate "kino, konsert, sport va madaniy tadbirlar chiptalari bir joyda" %}</p>
 </div>
 
 {# Turkum tugmalari #}
 <div class="chips mb-3">
     <a href="?{% if selected_date %}sana={{ selected_date|date:'Y-m-d' }}{% endif %}"
-       class="chip {% if not selected_cat %}active{% endif %}">Barcha tadbirlar</a>
+       class="chip {% if not selected_cat %}active{% endif %}">{% translate "Barcha tadbirlar" %}</a>
     {% for key, label in categories %}
     <a href="?cat={{ key }}{% if selected_date %}&sana={{ selected_date|date:'Y-m-d' }}{% endif %}"
        class="chip {% if key == selected_cat %}active{% endif %}">{{ label }}</a>
@@ -34,19 +35,19 @@
     {% if selected_cat %}<input type="hidden" name="cat" value="{{ selected_cat }}">{% endif %}
     {% if selected_date %}<input type="hidden" name="sana" value="{{ selected_date|date:'Y-m-d' }}">{% endif %}
     <div class="col-12 col-md-6">
-        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Tadbir nomini qidiring...">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="{% translate "Tadbir nomini qidiring..." %}">
     </div>
     <div class="col-7 col-md-3">
         <select name="cinema" class="form-select">
-            <option value="">Barcha joylar</option>
+            <option value="">{% translate "Barcha joylar" %}</option>
             {% for c in cinemas %}
             <option value="{{ c.pk }}" {% if c.pk == selected_cinema %}selected{% endif %}>{{ c.name }}</option>
             {% endfor %}
         </select>
     </div>
     <div class="col-5 col-md-3 d-flex gap-2">
-        <button class="btn btn-danger flex-fill">Qidirish</button>
-        <a href="{% url 'movie_list' %}" class="btn btn-outline-dark" title="Filtrlarni tozalash">✕</a>
+        <button class="btn btn-danger flex-fill">{% translate "Qidirish" %}</button>
+        <a href="{% url 'movie_list' %}" class="btn btn-outline-dark" title="{% translate "Filtrlarni tozalash" %}">✕</a>
     </div>
 </form>
 
@@ -58,7 +59,7 @@
             <h4 class="mb-0">{{ section.title }}</h4>
             <small class="text-muted">{{ section.subtitle }}</small>
         </div>
-        {% if section.link %}<a href="{{ section.link }}" class="section-more">Hammasi →</a>{% endif %}
+        {% if section.link %}<a href="{{ section.link }}" class="section-more">{% translate "Hammasi" %} →</a>{% endif %}
     </div>
     <div class="rail">
         {% for movie in section.movies %}
@@ -68,10 +69,10 @@
 </section>
 {% endfor %}
 
-{% if sections %}<h4 class="mb-3">Barcha tadbirlar</h4>{% endif %}
+{% if sections %}<h4 class="mb-3">{% translate "Barcha tadbirlar" %}</h4>{% endif %}
 
 {% if selected_date %}
-<p class="text-muted mb-3">{{ selected_date|date:"d.m.Y" }} kungi tadbirlar</p>
+<p class="text-muted mb-3">{% blocktranslate with day=selected_date|date:"d.m.Y" %}{{ day }} kungi tadbirlar{% endblocktranslate %}</p>
 {% endif %}
 
 <div class="row">
@@ -81,7 +82,7 @@
     </div>
     {% empty %}
     <div class="col-12">
-        <div class="alert alert-light border text-center">Bu tanlov bo'yicha tadbir topilmadi. Boshqa sana yoki turkumni tanlang.</div>
+        <div class="alert alert-light border text-center">{% translate "Bu tanlov bo'yicha tadbir topilmadi. Boshqa sana yoki turkumni tanlang." %}</div>
     </div>
     {% endfor %}
 </div>
