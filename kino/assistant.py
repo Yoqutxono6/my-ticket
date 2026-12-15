@@ -298,6 +298,11 @@ HELP = {
            "Kirish seansdan 2 soat oldin ochiladi, chipta bir marta ishlaydi."),
     "hall": ("Zal sxemasida o'rinlar yarim oy shaklida joylashgan, o'rtada yo'lak bor. «3D zal» tabida zalni aylantirib ko'rish mumkin, "
              "o'rinni bossangiz tanlanadi. «Shu joydan ko'rish» tugmasi ekran o'sha o'rindan qanday ko'rinishini ko'rsatadi."),
+    "about": ("my.ticket — kino, konsert, sport va madaniy tadbirlar chiptalarini onlayn sotadigan sayt. Afishadan seans tanlaysiz, "
+              "zal sxemasidan o'zingiz xohlagan o'rinni belgilaysiz (3D ko'rinishda ham), 10 daqiqa ichida to'laysiz va QR-kodli "
+              "elektron chiptani olasiz. Kirishda kontrolyor QR-kodni tekshiradi. Sayt o'zbek, rus va ingliz tilida ishlaydi, tungi rejimi ham bor."),
+    "lang": "Saytning yuqori qismidagi til tugmalari orqali o'zbek, rus yoki ingliz tilini tanlash mumkin. Yordamchi hozircha faqat o'zbek tilida javob beradi.",
+    "theme": "Yuqori o'ng burchakdagi 🌙 / ☀️ tugmasi kunduzgi va tungi rejimni almashtiradi.",
     "contact": "Aloqa: +998 71 000 00 00 (namunaviy raqam), har kuni 09:00 – 22:00.",
     "what": ("Men afisha bo'yicha yordam beraman: bugun, ertaga yoki biror kunga seanslar, film haqida ma'lumot, janr va yosh bo'yicha tanlash, "
              "eng arzon seans, bolalar va o'zbek filmlari, kinoteatrlar, chipta olish va qaytarish qoidalari."),
@@ -308,16 +313,41 @@ def answer(question):
     q = norm(question)[:300]
     if not q:
         return reply("Savolingizni yozing, masalan: «Bugun qanday filmlar bor?»")
+    result = _answer(q)
+    if result is None:
+        fixed = correct(q)           # «qaanday» -> «qanday», «bugn» -> «bugun»
+        if fixed != q:
+            result = _answer(fixed)
+    if result is None:
+        result = _answer(q, loose=True)   # umumiy so'zlar: «film», «seans», «afisha»
+    return result or reply(
+        "Savolingizni to'liq tushunmadim. Men afisha, seans, narx va chipta olish bo'yicha javob beraman. Masalan:\n"
+        "• «Bugun qanday filmlar bor?»\n• «Amir Temur qachon?»\n• «Bolalar uchun film»\n"
+        "• «Eng arzon seans»\n• «Chiptani qanday olaman?»\n• «Sayt haqida ma'lumot bering»")
 
+
+def _answer(q, loose=False):
     if has(q, "rahmat", "raxmat", "sagol"):
         return reply("Marhamat! Yana savol bo'lsa, yozing.")
     if q in ("salom", "assalomu alaykum", "hello", "hi", "salom yordamchi") or q.startswith(("salom ", "assalomu")):
         return reply("Salom! Men my.ticket yordamchisiman. Film, seans, narx yoki chipta olish haqida so'rang.")
 
     # qoidalar va yo'riqnomalar
+    if has(q, "sayt haqida", "loyiha haqida", "my ticket", "myticket", "sayt nima", "nima bu", "bu nima", "sayt tushuntir", "sayt haqid"):
+        return reply(HELP["about"])
+    if has(q, "kim yaratgan", "kim yasagan", "kim qilgan", "muallif", "kim tomonidan", "kim ishlab"):
+        return reply("Loyihani Muhiddinov Sunnatillo (Dasturiy injiniring, 3-kurs) kurs ishi sifatida yaratgan: 20-mavzu, "
+                     "kino chiptalarini onlayn sotish tizimi. Sayt Python va Django'da yozilgan.")
+    if has(q, "royxatdan", "akkaunt", "account", "login", "parol", "tizimga kir", "ro'yxat"):
+        return reply("Chipta olish uchun saytda ro'yxatdan o'tib, tizimga kirish kerak. Bu bir daqiqa oladi.",
+                     [{"label": "Ro'yxatdan o'tish", "url": reverse("register")}, {"label": "Kirish", "url": reverse("login")}])
+    if has(q, "tilni", "ruscha", "inglizcha", "til almash", "tillar", "qaysi tilda", "english", "russian"):
+        return reply(HELP["lang"])
+    if has(q, "tungi rejim", "qorongi", "dark", "kunduzgi rejim", "mavzu"):
+        return reply(HELP["theme"])
     if has(q, "qaytar", "qaytarish", "bekor qil", "pulni qaytar", "refund"):
         return reply("Chiptani qaytarish qoidalari alohida sahifada yozilgan.", [{"label": "Chiptani qaytarish", "url": reverse("refund")}])
-    if has(q, "qr", "kontrolyor", "kirish", "skaner"):
+    if has(q, "qr", "kontrolyor", "kirishga", "kirishda", "kirish vaqti", "skaner", "chipta tekshir"):
         return reply(HELP["qr"], [{"label": "Mening chiptalarim", "url": reverse("my_tickets")}])
     if has(q, "10 daqiqa", "band qil", "band bol", "band turadi"):
         return reply(HELP["hold"])
@@ -329,7 +359,8 @@ def answer(question):
         return reply(HELP["hall"])
     if has(q, "aloqa", "telefon", "raqam", "ish vaqti", "soat nechada"):
         return reply(HELP["contact"])
-    if has(q, "nima qila olasan", "nima qilasan", "kimsan", "yordam", "imkoniyat", "nimalar qila"):
+    if has(q, "nima qila olasan", "nima qilasan", "kimsan", "yordam", "imkoniyat", "nimalar qila",
+               "savol", "javob ber", "bera olas", "nimaga javob", "nima haqida", "nimalarni bilasan"):
         return reply(HELP["what"])
     if has(q, "kinoteatr", "manzil", "qayerda", "joylashgan", "filial"):
         return reply_cinemas()
@@ -391,13 +422,38 @@ def answer(question):
         today = timezone.localdate()
         sat = today + timedelta(days=(5 - today.weekday()) % 7) if today.weekday() != 6 else today - timedelta(days=1)
         return sessions_on(max(sat, today), title="Dam olish kunidagi seanslar:")
-    if has(q, "afisha", "film", "kino", "seans", "nima bor", "qanday"):
+    if loose and has(q, "afisha", "film", "kino", "seans", "nima bor"):
         return sessions_on(timezone.localdate()) if upcoming().filter(
             start_time__date=timezone.localdate()).exists() else recommend()
 
-    return reply("Savolingizni to'liq tushunmadim. Masalan, so'rang:\n• «Bugun qanday filmlar bor?»\n• «Amir Temur qachon?»\n"
-                 "• «Bolalar uchun film»\n• «Eng arzon seans»\n• «Chiptani qanday olaman?»")
+    return None
 
 
 def reply_cinemas():
     return cinemas()
+
+
+def vocabulary():
+    words = set(re.findall(r"[a-z]{4,}", " ".join([
+        "bugun ertaga indinga qanday filmlar seans seanslar chipta sotib narx arzon qimmat bolalar multfilm "
+        "tavsiya maslahat kinoteatr manzil qaytarish tolov ozbek jangari komediya fantastika drama tarixiy "
+        "sarguzasht konsert sport hafta shanba yakshanba dushanba seshanba chorshanba payshanba juma haqida "
+        "salom rahmat sayt loyiha savol javob afisha qisqa uzun yosh orin zal korinish aloqa telefon"])))
+    for m in Movie.objects.filter(is_archived=False):
+        words.update(w for w in re.findall(r"\w{4,}", norm(m.title)) if w not in TITLE_STOP)
+    return words
+
+
+def correct(q):
+    """Imlo xatolarini tuzatadi: qaanday -> qanday, bugn -> bugun, amri temr -> amir temur."""
+    import difflib
+    vocab = vocabulary()
+    out = []
+    for w in q.split():
+        if len(w) < 4 or w in vocab:
+            out.append(w)
+            continue
+        dedup = re.sub(r"(.)\1+", r"\1", w)          # qaanday -> qanday
+        match = difflib.get_close_matches(dedup, vocab, n=1, cutoff=0.8)
+        out.append(match[0] if match else w)
+    return " ".join(out)

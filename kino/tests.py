@@ -364,3 +364,16 @@ class YordamchiTests(KinoTestBase):
 
     def test_sahifada_chat_tugmasi_bor(self):
         self.assertContains(self.client.get(reverse("movie_list")), "as-fab")
+
+
+class YordamchiImloTests(YordamchiTests):
+    def test_sayt_haqida(self):
+        self.assertIn("my.ticket", self.ask("Sayt haqida ma'lumot beraolasanmi")["text"])
+
+    def test_imlo_xatosi_bilan_ham_tushunadi(self):
+        self.assertIn("afisha", self.ask("Qaanday savollarga javob beraolasan")["text"])
+        self.assertIn(self.movie.title, self.ask(self.movie.title.lower()[:-1] + " qachon").get("text", ""))
+
+    def test_umumiy_gap_va_muallif(self):
+        self.assertIn("Sunnatillo", self.ask("kim yaratgan")["text"])
+        self.assertNotIn("tavsiya", self.ask("ob-havo qanday")["text"])
