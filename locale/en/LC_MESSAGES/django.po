@@ -923,3 +923,10 @@ msgstr "Overview"
 #: kino/templates/kino/session_seats.html:1
 msgid "Aylantirish uchun suring · o'rindiqni bosib tanlang"
 msgstr "Drag to rotate · tap a seat to select it"
+
+#, python-format
+msgid ""
+"Bir vaqtda ko'pi bilan %(max)s ta o'rin band qilish mumkin. Sizda hozir "
+"%(held)s ta band o'rin bor."
+msgstr ""
+"You can hold at most %(max)s seats at a time. You currently hold %(held)s."

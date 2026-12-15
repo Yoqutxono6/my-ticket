@@ -19,6 +19,7 @@ from . import assistant
 from .forms import RegisterForm
 from .models import Cinema, Movie, Session, Ticket
 
+MAX_SEATS = 10  # bitta foydalanuvchi bir vaqtda ko'pi bilan nechta o'rinni band qila oladi
 HOLD_MINUTES = 10  # to'lanmagan o'rin necha daqiqa band turadi
 ENTRY_BEFORE = timedelta(hours=2)  # seansdan qancha oldin kirishga ruxsat
 
@@ -305,8 +306,17 @@ def session_seats(request, pk):
         return redirect("movie_detail", pk=session.movie.pk)
 
     if request.method == "POST":
+        chosen = set(request.POST.getlist("seats"))
+        held = Ticket.objects.filter(user=request.user, is_paid=False).count()
+        if held + len(chosen) > MAX_SEATS:
+            messages.error(
+                request,
+                _("Bir vaqtda ko'pi bilan %(max)s ta o'rin band qilish mumkin. Sizda hozir %(held)s ta band o'rin bor.")
+                % {"max": MAX_SEATS, "held": held},
+            )
+            return redirect("session_seats", pk=pk)
         bought = 0
-        for item in request.POST.getlist("seats"):
+        for item in chosen:
             place = parse_seat(item, session.hall)
             if place is None:
                 messages.error(request, _("Noto'g'ri o'rin tanlandi."))

@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import Cinema, Hall, Movie, Session, Ticket
-from .views import HOLD_MINUTES
+from .views import HOLD_MINUTES, MAX_SEATS
 
 
 class KinoTestBase(TestCase):
@@ -377,3 +377,26 @@ class YordamchiImloTests(YordamchiTests):
     def test_umumiy_gap_va_muallif(self):
         self.assertIn("Sunnatillo", self.ask("kim yaratgan")["text"])
         self.assertNotIn("tavsiya", self.ask("ob-havo qanday")["text"])
+
+
+class OrinLimitiTests(KinoTestBase):
+    @staticmethod
+    def places(count, start=0):
+        every = [f"{r}-{n}" for r in range(1, 6) for n in range(1, 9)]
+        return every[start:start + count]
+
+    def book(self, seats):
+        return self.client.post(reverse("session_seats", args=[self.session.pk]), {"seats": seats})
+
+    def test_limitdan_oshmasa_band_qilinadi(self):
+        self.book(self.places(MAX_SEATS))
+        self.assertEqual(Ticket.objects.count(), MAX_SEATS)
+
+    def test_limitdan_oshsa_hech_narsa_band_qilinmaydi(self):
+        self.book(self.places(MAX_SEATS + 1))
+        self.assertEqual(Ticket.objects.count(), 0)
+
+    def test_oldingi_band_ham_hisobga_olinadi(self):
+        self.book(self.places(MAX_SEATS - 1))
+        self.book(self.places(2, start=MAX_SEATS))
+        self.assertEqual(Ticket.objects.count(), MAX_SEATS - 1)

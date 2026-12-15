@@ -925,3 +925,11 @@ msgstr "Общий вид"
 msgid "Aylantirish uchun suring · o'rindiqni bosib tanlang"
 msgstr ""
 "Вращайте зал, проведя пальцем или мышью · нажмите на место, чтобы выбрать"
+
+#, python-format
+msgid ""
+"Bir vaqtda ko'pi bilan %(max)s ta o'rin band qilish mumkin. Sizda hozir "
+"%(held)s ta band o'rin bor."
+msgstr ""
+"Одновременно можно забронировать не более %(max)s мест. Сейчас у вас "
+"забронировано мест: %(held)s."
