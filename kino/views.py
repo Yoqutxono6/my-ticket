@@ -1,4 +1,5 @@
 import io
+import json
 from datetime import date, timedelta
 
 import qrcode
@@ -7,12 +8,14 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Prefetch
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _, pgettext_lazy
 
+from . import assistant
 from .forms import RegisterForm
 from .models import Cinema, Movie, Session, Ticket
 
@@ -416,3 +419,15 @@ def verify_ticket(request, code):
         return redirect("verify_ticket", code=ticket.code)
 
     return render(request, "kino/verify.html", {"ticket": ticket, "entry": entry})
+
+
+@require_POST
+def assistant_api(request):
+    """Yordamchi chati: {"q": "savol"} -> {"text": ..., "links": [...]}"""
+    try:
+        question = json.loads(request.body or b"{}").get("q", "")
+    except (ValueError, AttributeError):
+        question = ""
+    if not isinstance(question, str):
+        question = ""
+    return JsonResponse(assistant.answer(question))

@@ -1,0 +1,91 @@
+{# Suzuvchi yordamchi chati: barcha sahifalarda pastki o'ng burchakda #}
+<style>
+    #as-fab { position: fixed; right: 18px; bottom: 18px; z-index: 1040; border: 0; border-radius: 999px;
+              background: var(--accent); color: #fff; font-weight: 600; padding: 12px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    #as-fab:hover { background: var(--accent-dark); }
+    #as-panel { position: fixed; right: 18px; bottom: 74px; z-index: 1041; width: 370px; max-width: calc(100vw - 24px);
+                height: 520px; max-height: calc(100vh - 100px); display: none; flex-direction: column;
+                background: var(--card); color: var(--ink); border: 1px solid var(--card-border); border-radius: 18px;
+                box-shadow: 0 18px 50px rgba(0,0,0,.3); overflow: hidden; backdrop-filter: blur(10px); }
+    [data-bs-theme="light"] #as-panel { background: #fffdfb; }
+    [data-bs-theme="dark"] #as-panel { background: #241b35; }
+    #as-panel.open { display: flex; }
+    #as-head { background: var(--accent); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+    #as-head b { font-size: 1rem; }
+    #as-head small { opacity: .85; display: block; font-size: .75rem; }
+    #as-close { background: transparent; border: 0; color: #fff; font-size: 1.4rem; line-height: 1; }
+    #as-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .as-msg { max-width: 88%; padding: 9px 13px; border-radius: 14px; font-size: .92rem; line-height: 1.4; white-space: pre-line; word-wrap: break-word; }
+    .as-bot { background: rgba(194,51,107,.10); align-self: flex-start; border-bottom-left-radius: 4px; }
+    [data-bs-theme="dark"] .as-bot { background: rgba(255,255,255,.09); }
+    .as-me { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .as-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .as-links a { font-size: .8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); text-decoration: none; white-space: normal; }
+    .as-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
+    .as-chips button { font-size: .78rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--card-border); background: transparent; color: var(--ink); }
+    .as-chips button:hover { border-color: var(--accent); }
+    #as-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--card-border); }
+    #as-input { flex: 1; border: 1px solid var(--card-border); border-radius: 999px; padding: 8px 14px; background: transparent; color: var(--ink); min-width: 0; }
+    #as-send { border: 0; border-radius: 999px; background: var(--accent); color: #fff; padding: 8px 16px; font-weight: 600; }
+    @media (max-width: 575px) { #as-panel { right: 8px; bottom: 66px; } #as-fab { right: 10px; bottom: 10px; } }
+</style>
+<button id="as-fab" type="button" aria-label="Yordamchi">💬 Yordamchi</button>
+<div id="as-panel" role="dialog" aria-label="my.ticket yordamchisi">
+    <div id="as-head">
+        <div><b>🎟️ my.ticket yordamchisi</b><small>Afisha va chiptalar bo'yicha savollarga javob beradi</small></div>
+        <button id="as-close" type="button" aria-label="Yopish">×</button>
+    </div>
+    <div id="as-log" aria-live="polite"></div>
+    <div class="as-chips" id="as-chips"></div>
+    <form id="as-form" autocomplete="off">
+        <input id="as-input" type="text" maxlength="300" placeholder="Savolingizni yozing..." aria-label="Savol">
+        <button id="as-send" type="submit">Yuborish</button>
+    </form>
+</div>
+<script>
+(function () {
+    var fab = document.getElementById('as-fab'), panel = document.getElementById('as-panel'),
+        log = document.getElementById('as-log'), form = document.getElementById('as-form'),
+        input = document.getElementById('as-input'), chips = document.getElementById('as-chips');
+    var URL_API = "{% url 'assistant' %}", TOKEN = "{{ csrf_token }}", started = false;
+    var SUGG = ["Bugun qanday filmlar bor?", "Bolalar uchun film bormi?", "Eng arzon seans qaysi?",
+                "Nima ko'rishni tavsiya qilasiz?", "Chiptani qanday sotib olaman?"];
+
+    function add(text, who, links) {
+        var d = document.createElement('div');
+        d.className = 'as-msg ' + (who === 'me' ? 'as-me' : 'as-bot');
+        d.textContent = text;
+        if (links && links.length) {
+            var box = document.createElement('div'); box.className = 'as-links';
+            links.forEach(function (l) {
+                var a = document.createElement('a'); a.href = l.url; a.textContent = l.label; box.appendChild(a);
+            });
+            d.appendChild(box);
+        }
+        log.appendChild(d); log.scrollTop = log.scrollHeight;
+    }
+    function ask(q) {
+        q = (q || '').trim(); if (!q) return;
+        add(q, 'me'); input.value = '';
+        fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': TOKEN },
+                         body: JSON.stringify({ q: q }) })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (j) { add(j.text, 'bot', j.links); })
+            .catch(function () { add("Kechirasiz, hozir javob bera olmadim. Birozdan keyin qayta urinib ko'ring.", 'bot'); });
+    }
+    function open() {
+        panel.classList.add('open'); input.focus();
+        if (!started) {
+            started = true;
+            add("Salom! Men my.ticket yordamchisiman. Film, seans, narx yoki chipta olish haqida so'rang.", 'bot');
+            SUGG.forEach(function (s) {
+                var b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+                b.addEventListener('click', function () { ask(s); }); chips.appendChild(b);
+            });
+        }
+    }
+    fab.addEventListener('click', function () { panel.classList.contains('open') ? panel.classList.remove('open') : open(); });
+    document.getElementById('as-close').addEventListener('click', function () { panel.classList.remove('open'); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
+})();
+</script>

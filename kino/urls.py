@@ -12,5 +12,6 @@ urlpatterns = [
     path("tekshirish/<uuid:code>/", views.verify_ticket, name="verify_ticket"),
     path("royxatdan-otish/", views.register, name="register"),
     path("savollar/", views.faq, name="faq"),
+    path("yordamchi/", views.assistant_api, name="assistant"),
     path("chiptani-qaytarish/", views.refund, name="refund"),
 ]

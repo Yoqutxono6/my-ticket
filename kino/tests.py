@@ -330,3 +330,37 @@ class SeanslarBuyrugiTests(KinoTestBase):
         early = Session.objects.filter(movie__title="Dune: Part Three")
         for s in early:
             self.assertGreaterEqual(timezone.localtime(s.start_time).date(), date(2026, 12, 18))
+
+
+class YordamchiTests(KinoTestBase):
+    """Yordamchi chati: javoblar bazadagi ma'lumotga mos bo'lishi kerak."""
+
+    def ask(self, text):
+        import json
+        resp = self.client.post(reverse("assistant"), data=json.dumps({"q": text}),
+                                content_type="application/json")
+        self.assertEqual(resp.status_code, 200)
+        return resp.json()
+
+    def test_film_nomi_boyicha_seanslar(self):
+        data = self.ask(f"{self.movie.title} qachon?")
+        self.assertIn(self.movie.title, data["text"])
+        self.assertTrue(any(f"/seans/{self.session.pk}/" in l["url"] for l in data["links"]))
+
+    def test_tushunarsiz_savolga_taklif_beradi(self):
+        data = self.ask("qwertyuiop")
+        self.assertIn("tushunmadim", data["text"])
+
+    def test_chipta_olish_yoriqnomasi(self):
+        self.assertIn("10 daqiqa", self.ask("Chiptani qanday sotib olaman?")["text"])
+
+    def test_bosh_yoki_notogri_savol_xato_bermaydi(self):
+        self.assertEqual(self.ask("")["links"], [])
+        resp = self.client.post(reverse("assistant"), data="bu json emas", content_type="application/json")
+        self.assertEqual(resp.status_code, 200)
+
+    def test_faqat_post_qabul_qilinadi(self):
+        self.assertEqual(self.client.get(reverse("assistant")).status_code, 405)
+
+    def test_sahifada_chat_tugmasi_bor(self):
+        self.assertContains(self.client.get(reverse("movie_list")), "as-fab")
