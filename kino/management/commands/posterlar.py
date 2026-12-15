@@ -55,6 +55,14 @@ def draw_poster(movie):
     ld = ImageDraw.Draw(layer)
     ld.ellipse([-200, -150, 420, 470], fill=(255, 255, 255, 28))
     ld.ellipse([300, 520, 800, 1020], fill=(255, 255, 255, 18))
+    # Katta "play" uchburchagi (kino belgisi)
+    cx, cy, r = W // 2, 250, 120
+    ld.ellipse([cx - r - 40, cy - r - 40, cx + r + 40, cy + r + 40], outline=(255, 255, 255, 70), width=5)
+    ld.polygon([(cx - 45, cy - 70), (cx - 45, cy + 70), (cx + 80, cy)], fill=(255, 255, 255, 70))
+    # Plyonka teshiklari (ikki chetda)
+    for yy in range(70, H - 70, 64):
+        ld.rounded_rectangle([34, yy, 50, yy + 30], radius=4, fill=(255, 255, 255, 40))
+        ld.rounded_rectangle([W - 50, yy, W - 34, yy + 30], radius=4, fill=(255, 255, 255, 40))
     img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
     d = ImageDraw.Draw(img)
 
@@ -63,34 +71,46 @@ def draw_poster(movie):
 
     # Turkum yorlig'i
     f_label = font(26)
-    d.text((56, 64), label, font=f_label, fill=(255, 214, 102))
+    d.text((80, 64), label, font=f_label, fill=(255, 214, 102))
 
     # Nomi: ramkaga sig'guncha shrift kichrayadi
     lines = textwrap.wrap(movie.title.upper(), width=12)[:4]
+    TX = 80  # matn chap chegarasi (teshiklardan ichkarida)
     size = 64
     while size > 28:
         f_title = font(size)
-        if max(d.textlength(line, font=f_title) for line in lines) <= W - 112:
+        if max(d.textlength(line, font=f_title) for line in lines) <= W - 2 * TX:
             break
         size -= 4
     step = int(size * 1.2)
-    y = 360 - len(lines) * step // 2
+    y = 500 - len(lines) * step // 2
     for line in lines:
-        d.text((56, y), line, font=f_title, fill=(255, 255, 255))
+        d.text((TX, y), line, font=f_title, fill=(255, 255, 255))
         y += step
 
     # Janr va davomiylik
     f_info = font(30, bold=False)
-    d.text((56, y + 20), f"{movie.genre} · {movie.duration} daqiqa", font=f_info, fill=(235, 225, 240))
+    y += 20
+    for part in (movie.genre, f"{movie.duration} daqiqa"):
+        words, line = part.split(), ""
+        for w in words:
+            if d.textlength((line + " " + w).strip(), font=f_info) > W - 2 * TX and line:
+                d.text((TX, y), line, font=f_info, fill=(235, 225, 240))
+                y += 38
+                line = w
+            else:
+                line = (line + " " + w).strip()
+        d.text((TX, y), line, font=f_info, fill=(235, 225, 240))
+        y += 38
 
     # Yosh chegarasi
     f_age = font(34)
-    d.rounded_rectangle([56, H - 150, 156, H - 90], radius=12, fill=(255, 255, 255))
-    d.text((106, H - 120), f"{movie.age_limit}+", font=f_age, fill=top, anchor="mm")
+    d.rounded_rectangle([80, H - 150, 180, H - 90], radius=12, fill=(255, 255, 255))
+    d.text((130, H - 120), f"{movie.age_limit}+", font=f_age, fill=top, anchor="mm")
 
     # Logotip
     f_logo = font(30)
-    d.text((W - 56, H - 120), "my.ticket", font=f_logo, fill=(255, 255, 255), anchor="rm")
+    d.text((W - 80, H - 120), "my.ticket", font=f_logo, fill=(255, 255, 255), anchor="rm")
 
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=90)
@@ -110,8 +130,10 @@ class Command(BaseCommand):
             movies = movies.filter(poster="")
         count = 0
         for movie in movies:
-            # Avval avtomatik chizilgan eski posterni o'chiramiz (siz yuklagan rasmlarga tegilmaydi)
-            if movie.poster and movie.poster.name.startswith("posters/poster_"):
+            # Siz yuklagan haqiqiy posterga tegilmaydi; faqat avtomatik chizilganlar qaytadan chiziladi
+            if movie.poster and not movie.poster.name.startswith("posters/poster_"):
+                continue
+            if movie.poster:
                 movie.poster.delete(save=False)
             movie.poster.save(f"poster_{movie.pk}.jpg", ContentFile(draw_poster(movie)), save=True)
             count += 1
