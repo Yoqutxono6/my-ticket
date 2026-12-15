@@ -903,3 +903,23 @@ msgstr "Side seats: the screen is seen at a slight angle"
 #: kino/templates/kino/session_seats.html:1
 msgid "Orqa qatorlar: butun ekran ko'rinadi, lekin ancha uzoqroq"
 msgstr "Back rows: the whole screen is visible, but farther away"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "3D zal"
+msgstr "3D hall"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Sxema"
+msgstr "Layout"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Shu joydan ko'rish"
+msgstr "View from this seat"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Umumiy ko'rinish"
+msgstr "Overview"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Aylantirish uchun suring · o'rindiqni bosib tanlang"
+msgstr "Drag to rotate · tap a seat to select it"

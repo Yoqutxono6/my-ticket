@@ -292,3 +292,41 @@ class LoginLanguageTests(TestCase):
         User.objects.create_user("ali", password="Kino2026!x")
         response = self.client.post(reverse("login"), {"username": "ali", "password": "Kino2026!x"})
         self.assertRedirects(response, reverse("movie_list"))
+
+
+class SeanslarBuyrugiTests(KinoTestBase):
+    """`python manage.py seanslar` buyrug'i seanslarni to'g'ri va takrorlamasdan yaratadi."""
+
+    def run_cmd(self, days=3):
+        from django.core.management import call_command
+        call_command("seanslar", "--kun", str(days), "--posterlarsiz", verbosity=0)
+
+    def test_seanslar_yaratiladi_va_filmlar_qoshiladi(self):
+        before = Session.objects.count()
+        self.run_cmd()
+        self.assertGreater(Session.objects.count(), before + 5)
+        self.assertTrue(Movie.objects.filter(title="Amir Temur").exists())
+
+    def test_qayta_ishga_tushirsa_dublikat_bolmaydi(self):
+        self.run_cmd()
+        first = Session.objects.count()
+        self.run_cmd()
+        self.assertEqual(Session.objects.count(), first)
+
+    def test_bitta_zalda_seanslar_ustma_ust_tushmaydi(self):
+        self.run_cmd(5)
+        items = list(Session.objects.filter(hall=self.hall).select_related("movie").order_by("start_time"))
+        for a, b in zip(items, items[1:]):
+            self.assertLessEqual(a.start_time + timedelta(minutes=a.movie.duration), b.start_time)
+
+    def test_otib_ketgan_vaqtga_seans_qoyilmaydi(self):
+        self.run_cmd()
+        new = Session.objects.exclude(pk=self.session.pk)
+        self.assertFalse(new.filter(start_time__lt=timezone.now()).exists())
+
+    def test_prokatga_chiqmagan_film_oldin_qoyilmaydi(self):
+        from datetime import date
+        self.run_cmd(30)
+        early = Session.objects.filter(movie__title="Dune: Part Three")
+        for s in early:
+            self.assertGreaterEqual(timezone.localtime(s.start_time).date(), date(2026, 12, 18))

@@ -904,3 +904,24 @@ msgstr "Сбоку: экран виден под небольшим углом"
 #: kino/templates/kino/session_seats.html:1
 msgid "Orqa qatorlar: butun ekran ko'rinadi, lekin ancha uzoqroq"
 msgstr "Задние ряды: виден весь экран, но он заметно дальше"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "3D zal"
+msgstr "3D-зал"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Sxema"
+msgstr "Схема"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Shu joydan ko'rish"
+msgstr "Вид с этого места"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Umumiy ko'rinish"
+msgstr "Общий вид"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Aylantirish uchun suring · o'rindiqni bosib tanlang"
+msgstr ""
+"Вращайте зал, проведя пальцем или мышью · нажмите на место, чтобы выбрать"

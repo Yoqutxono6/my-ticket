@@ -57,9 +57,27 @@
   .legend i { display: inline-block; width: 16px; height: 14px; border-radius: 5px 5px 2px 2px; margin-right: .35rem; vertical-align: -2px; border: 2px solid var(--bs-success); border-bottom-width: 4px; }
   .legend i.l-taken { border-color: var(--bs-secondary-bg); background: color-mix(in srgb, var(--bs-secondary-color) 38%, transparent); }
   .legend i.l-pick { background: var(--bs-success); }
+  .legend.l3d i { border: 0; border-radius: 4px; width: 14px; height: 14px; }
+  .legend.l3d i.d-free { background: #2f9e6e; }
+  .legend.l3d i.d-taken { background: #4a505c; }
+  .legend.l3d i.d-pick { background: #ffc83d; }
   .view-hint { min-height: 2.6rem; display: flex; align-items: center; justify-content: center; text-align: center;
                font-size: .9rem; padding: .4rem .8rem; border-radius: .6rem; background: var(--bs-tertiary-bg); }
   .scroll-hint { display: none; }
+
+  /* Haqiqiy 3D zal */
+  .view-tabs { margin-bottom: .75rem; }
+  .gl-host { position: relative; height: 430px; border-radius: .9rem; overflow: hidden; background: #07070b; }
+  .gl-host canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .gl-host canvas.dragging { cursor: grabbing; }
+  .gl-host canvas.over-seat { cursor: pointer; }
+  @media (pointer: coarse) { .gl-host canvas { touch-action: pan-y; } }
+  .gl-bar { position: absolute; top: .6rem; right: .6rem; display: flex; gap: .4rem; }
+  .gl-bar .btn { --bs-btn-padding-y: .25rem; --bs-btn-font-size: .8rem; backdrop-filter: blur(4px); }
+  .gl-label { position: absolute; left: .7rem; top: .7rem; color: #fff; font-size: .8rem; font-weight: 600;
+              background: rgba(0,0,0,.45); padding: .2rem .55rem; border-radius: .5rem; pointer-events: none; }
+  .gl-help { position: absolute; left: 0; right: 0; bottom: .5rem; text-align: center; color: rgba(255,255,255,.65);
+             font-size: .74rem; pointer-events: none; }
 
   @media (max-width: 576px) {
     .hall-stage { transform: perspective(900px) rotateX(7deg); padding-inline: .9rem .5rem; }
@@ -67,6 +85,7 @@
     .seat-row { gap: .18rem; }
     .row-num { width: 16px; font-size: .65rem; }
     .scroll-hint { display: block; }
+    .gl-host { height: 360px; }
   }
 </style>
 
@@ -74,10 +93,33 @@
 <h3>{{ session.movie.title }}</h3>
 <p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall }} · {{ session.price|floatformat:"0g" }} {% translate "so'm" %}</p>
 
-<p class="scroll-hint small text-muted text-center mb-1">{% translate "Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring" %} ↔</p>
+<div class="btn-group view-tabs" id="view-tabs" role="group" hidden>
+    <button type="button" class="btn btn-outline-secondary btn-sm active" id="tab3d">🎬 {% translate "3D zal" %}</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="tab2d">▦ {% translate "Sxema" %}</button>
+</div>
 
 <form method="post" id="seat-form">
     {% csrf_token %}
+
+    <!-- 3D zal (JavaScript yuklansa, shu ko'rinadi) -->
+    <div id="view3d" hidden>
+        <div class="gl-host" id="gl-host">
+            <div class="gl-label" id="gl-label" hidden></div>
+            <div class="gl-bar">
+                <button type="button" class="btn btn-light btn-sm" id="btn-seat" disabled>👁 {% translate "Shu joydan ko'rish" %}</button>
+            </div>
+            <div class="gl-help">{% translate "Aylantirish uchun suring · o'rindiqni bosib tanlang" %}</div>
+        </div>
+        <div class="legend l3d mt-2 mb-2">
+            <span><i class="d-free"></i>{% translate "Bo'sh" %}</span>
+            <span><i class="d-taken"></i>{% translate "Band" %}</span>
+            <span><i class="d-pick"></i>{% translate "Siz tanlagan" %}</span>
+        </div>
+    </div>
+
+    <!-- 2D sxema (zaxira va muqobil ko'rinish) -->
+    <div id="view2d">
+    <p class="scroll-hint small text-muted text-center mb-1">{% translate "Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring" %} ↔</p>
     <div class="seat-map">
       <div class="hall-stage">
         <div class="screen3d"><span>{% translate "EKRAN" %}</span></div>
@@ -106,6 +148,8 @@
         <span><i class="l-taken"></i>{% translate "Band" %}</span>
         <span><i class="l-pick"></i>{% translate "Siz tanlagan" %}</span>
     </div>
+    </div>
+
     <div class="view-hint mb-3" id="view-hint" aria-live="polite">{% translate "O'rin ustiga olib boring: ekran o'sha joydan qanday ko'rinishini bilib olasiz" %}</div>
 
     <div class="d-flex flex-wrap align-items-center gap-3">
@@ -151,11 +195,9 @@
     var extra = wide ? 22 : 40;
     document.querySelector('.seat-rows').style.paddingBottom = extra + 'px';
 
-    // 2) Qaysi joydan qanday ko'rinishini aytish
+    // 2) Qaysi joydan qanday ko'rinishini aytish (2D va 3D uchun umumiy)
     var hint = document.getElementById('view-hint');
-    function describe(cell) {
-      var r = +cell.dataset.row, s = +cell.dataset.seat;
-      var n = cell.parentNode.querySelectorAll('.seat-cell').length;
+    window.seatHint = function (r, s, n) {
       var p = TOTAL_ROWS > 1 ? (r - 1) / (TOTAL_ROWS - 1) : 0.5;        // 0 = eng old, 1 = eng orqa
       var h = n > 1 ? Math.abs((s - 1) / (n - 1) - 0.5) * 2 : 0;         // 0 = o'rta, 1 = chet
       var text;
@@ -164,11 +206,14 @@
       else if (h > 0.6) text = T_SIDE;
       else text = T_BEST;
       hint.textContent = r + "-" + T_ROW + ", " + s + "-" + T_SEAT + " — " + text;
-    }
+    };
     document.querySelectorAll('.seat-cell').forEach(function (c) {
-      c.addEventListener('mouseenter', function () { describe(c); });
-      c.addEventListener('focusin', function () { describe(c); });
-      c.addEventListener('click', function () { describe(c); });
+      var show = function () {
+        window.seatHint(+c.dataset.row, +c.dataset.seat, c.parentNode.querySelectorAll('.seat-cell').length);
+      };
+      c.addEventListener('mouseenter', show);
+      c.addEventListener('focusin', show);
+      c.addEventListener('click', show);
     });
 
     // 3) Tanlanganlar soni va jami narx
@@ -184,5 +229,327 @@
     boxes.forEach(function (b) { b.addEventListener('change', update); });
     update();
   })();
+</script>
+
+<!-- ============ Haqiqiy 3D zal (three.js). Yuklanmasa, 2D sxema ishlayveradi ============ -->
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+try { initHall(); } catch (err) { console.warn('3D zal ochilmadi, 2D sxema ishlatiladi:', err); }
+
+function initHall() {
+  var T_ROW = "{% filter escapejs %}{% translate "qator" %}{% endfilter %}";
+  var T_SEAT = "{% filter escapejs %}{% translate "o'rin" %}{% endfilter %}";
+  var T_FROM = "{% filter escapejs %}{% translate "Shu joydan ko'rish" %}{% endfilter %}";
+  var T_OVER = "{% filter escapejs %}{% translate "Umumiy ko'rinish" %}{% endfilter %}";
+  var MOVIE = "{{ session.movie.title|escapejs }}";
+
+  var host = document.getElementById('gl-host');
+  var view3d = document.getElementById('view3d');
+  var view2d = document.getElementById('view2d');
+  var tabs = document.getElementById('view-tabs');
+  var tab3d = document.getElementById('tab3d');
+  var tab2d = document.getElementById('tab2d');
+  var btnSeat = document.getElementById('btn-seat');
+  var label = document.getElementById('gl-label');
+
+  // ---- Zal o'lchamlari (metr) ----
+  var PITCH = 0.62, ROWP = 1.0, RAKE = 0.22, AISLE = 1.0, Z0 = 3.6;
+
+  var rowEls = Array.prototype.slice.call(document.querySelectorAll('.seat-row'));
+  var maxN = 0;
+  rowEls.forEach(function (r) { maxN = Math.max(maxN, r.querySelectorAll('.seat-cell').length); });
+  if (!rowEls.length || !maxN) return;
+  var R = rowEls.length;
+  var W = maxN * PITCH + AISLE;
+  var curve = Math.min(1.6, 0.08 * maxN);
+  var backZ = Z0 + (R - 1) * ROWP + curve;
+
+  // ---- O'rindiqlar ro'yxati (HTML dagi belgilardan olinadi) ----
+  var seats = [];
+  rowEls.forEach(function (rowEl) {
+    var cs = rowEl.querySelectorAll('.seat-cell');
+    var n = cs.length, mid = (n - 1) / 2, half = Math.ceil(n / 2);
+    var r = +rowEl.dataset.row;
+    cs.forEach(function (c, i) {
+      var t = mid === 0 ? 0 : (i - mid) / mid;
+      var x = (i - mid) * PITCH + (n >= 4 ? (i >= half ? AISLE / 2 : -AISLE / 2) : 0);
+      var z = Z0 + (r - 1) * ROWP + curve * (1 - t * t);
+      var y = (r - 1) * RAKE;
+      seats.push({ input: c.querySelector('input'), r: r, s: +c.dataset.seat, n: n,
+                   x: x, y: y, z: z, theta: Math.atan2(x, z) });
+    });
+  });
+
+  // ---- Sahna ----
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  host.insertBefore(renderer.domElement, host.firstChild);
+  var canvas = renderer.domElement;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07070b);
+  var cam = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+  cam.rotation.order = 'YXZ';
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  var sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(-4, 14, backZ + 6);
+  scene.add(sun);
+  var glow = new THREE.PointLight(0x9db4ff, 38, 0, 1.6);
+  glow.position.set(0, 3.2, 3.2);
+  scene.add(glow);
+
+  function mat(color, rough) {
+    return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.85 : rough });
+  }
+
+  // zamin va devorlar
+  var hallLen = backZ + 3;
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(W + 12, hallLen + 2), mat(0x0f0f16));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, hallLen / 2 - 1);
+  scene.add(floor);
+  var wallMat = mat(0x17171f);
+  var back = new THREE.Mesh(new THREE.PlaneGeometry(W + 12, 14), wallMat);
+  back.position.set(0, 6, backZ + 2.4); back.rotation.y = Math.PI; scene.add(back);
+  var front = new THREE.Mesh(new THREE.PlaneGeometry(W + 12, 14), mat(0x09090d));
+  front.position.set(0, 6, -0.35); scene.add(front);
+  [-1, 1].forEach(function (sd) {
+    var w = new THREE.Mesh(new THREE.PlaneGeometry(hallLen + 2, 14), wallMat);
+    w.position.set(sd * (W / 2 + 3), 6, hallLen / 2 - 1);
+    w.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
+    scene.add(w);
+  });
+
+  // egilgan ekran (kino nomi bilan)
+  var Ws = W * 0.98, Hs = Ws * 0.44, Rz = Math.max(20, backZ * 1.25);
+  var alpha = (Ws / 2) / Rz;
+  var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 410;
+  var g = cv.getContext('2d');
+  var gr = g.createRadialGradient(512, 205, 30, 512, 205, 620);
+  gr.addColorStop(0, '#9fb8ff'); gr.addColorStop(0.55, '#3a5bb8'); gr.addColorStop(1, '#101a3d');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 410);
+  var fs = 84; g.font = '700 ' + fs + 'px Inter, Arial, sans-serif';
+  while (g.measureText(MOVIE).width > 900 && fs > 28) { fs -= 4; g.font = '700 ' + fs + 'px Inter, Arial, sans-serif'; }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.fillText(MOVIE, 512, 190);
+  g.shadowBlur = 0; g.font = '600 30px Inter, Arial, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)';
+  g.fillText('my.ticket', 512, 330);
+  var tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = -1; tex.offset.x = 1;   // ichkaridan ko'rinishi uchun
+  var screenY0 = 1.1;
+  var screen = new THREE.Mesh(
+    new THREE.CylinderGeometry(Rz, Rz, Hs, 72, 1, true, Math.PI - alpha, 2 * alpha),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, toneMapped: false })
+  );
+  screen.position.set(0, screenY0 + Hs / 2, Rz);
+  scene.add(screen);
+  var screenCenter = new THREE.Vector3(0, screenY0 + Hs / 2, 0);
+
+  // ---- O'rindiqlar (instanced) ----
+  var N = seats.length;
+  var cushion = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.42, 0.48), mat(0xffffff, 0.6), N);
+  var backrest = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.62, 0.1), mat(0xffffff, 0.6), N);
+  var treads = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0x1d1d28), N + R);
+  var dummy = new THREE.Object3D(), local = new THREE.Matrix4(), m = new THREE.Matrix4();
+  seats.forEach(function (st, i) {
+    dummy.position.set(st.x, st.y, st.z); dummy.rotation.set(0, st.theta, 0); dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    m.copy(dummy.matrix).multiply(local.makeTranslation(0, 0.21, 0));  cushion.setMatrixAt(i, m);
+    m.copy(dummy.matrix).multiply(local.makeTranslation(0, 0.72, 0.21)); backrest.setMatrixAt(i, m);
+    // zinapoya
+    var h = Math.max(st.y, 0.12);
+    dummy.position.set(st.x, st.y - h / 2, st.z); dummy.scale.set(PITCH + 0.01, h, ROWP * 1.03);
+    dummy.updateMatrix(); treads.setMatrixAt(i, dummy.matrix);
+  });
+  rowEls.forEach(function (rowEl, k) {          // o'rtadagi yo'lak zinapoyasi
+    var r = +rowEl.dataset.row, y = (r - 1) * RAKE, h = Math.max(y, 0.12);
+    dummy.position.set(0, y - h / 2, Z0 + (r - 1) * ROWP + curve); dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(AISLE + 0.02, h, ROWP * 1.03); dummy.updateMatrix(); treads.setMatrixAt(N + k, dummy.matrix);
+  });
+  scene.add(cushion, backrest, treads);
+
+  var C_FREE = new THREE.Color(0x2f9e6e), C_TAKEN = new THREE.Color(0x4a505c), C_PICK = new THREE.Color(0xffc83d);
+  var hoverIdx = -1;
+  function paint() {
+    seats.forEach(function (st, i) {
+      var c = st.input.disabled ? C_TAKEN : (st.input.checked ? C_PICK : C_FREE);
+      cushion.setColorAt(i, c); backrest.setColorAt(i, c);
+    });
+    cushion.instanceColor.needsUpdate = true; backrest.instanceColor.needsUpdate = true;
+    dirty = true;
+  }
+
+  // ---- Kamera: umumiy ko'rinish va "shu o'rindiqdan" ----
+  var mode = 'over';              // 'over' | 'seat'
+  var over = { yaw: 0, pitch: 0.82, dist: Math.max(14, Math.hypot(W, backZ) * 0.98) };
+  var seatLook = { yaw: 0, pitch: 0 };
+  var focus = null;               // oxirgi tanlangan o'rindiq
+  var center = new THREE.Vector3(0, 1.6, (Z0 + (R - 1) * ROWP) / 2 + 0.5);
+  var cur = { x: 0, y: 8, z: 20, yaw: 0, pitch: -0.4, fov: 50 }, tgt = { x: 0, y: 8, z: 20, yaw: 0, pitch: -0.4, fov: 50 };
+  var dirty = true;
+
+  function setTarget() {
+    if (mode === 'seat' && focus) {
+      var px = focus.x, py = focus.y + 1.12, pz = focus.z;
+      var dx = screenCenter.x - px, dy = screenCenter.y - py, dz = screenCenter.z - pz;
+      var len = Math.hypot(dx, dy, dz);
+      tgt.x = px; tgt.y = py; tgt.z = pz;
+      tgt.yaw = Math.atan2(-dx, -dz) + seatLook.yaw;
+      tgt.pitch = Math.asin(dy / len) + seatLook.pitch;
+      tgt.fov = 62;
+    } else {
+      var cp = Math.cos(over.pitch);
+      var px2 = center.x + over.dist * Math.sin(over.yaw) * cp;
+      var py2 = center.y + over.dist * Math.sin(over.pitch);
+      var pz2 = center.z + over.dist * Math.cos(over.yaw) * cp;
+      var ex = center.x - px2, ey = center.y - py2, ez = center.z - pz2, l2 = Math.hypot(ex, ey, ez);
+      tgt.x = px2; tgt.y = py2; tgt.z = pz2;
+      tgt.yaw = Math.atan2(-ex, -ez); tgt.pitch = Math.asin(ey / l2); tgt.fov = 50;
+    }
+    dirty = true;
+  }
+  function angDiff(a, b) { var d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; }
+  function step() {
+    var k = 0.14, moved = false;
+    ['x', 'y', 'z', 'pitch', 'fov'].forEach(function (key) {
+      var d = tgt[key] - cur[key];
+      if (Math.abs(d) > 1e-4) { cur[key] += d * k; moved = true; } else cur[key] = tgt[key];
+    });
+    var dy = angDiff(cur.yaw, tgt.yaw);
+    if (Math.abs(dy) > 1e-4) { cur.yaw += dy * k; moved = true; } else cur.yaw = tgt.yaw;
+    cam.position.set(cur.x, cur.y, cur.z);
+    cam.rotation.set(cur.pitch, cur.yaw, 0);
+    if (Math.abs(cam.fov - cur.fov) > 1e-3) { cam.fov = cur.fov; cam.updateProjectionMatrix(); }
+    return moved;
+  }
+
+  function setMode(next) {
+    mode = next;
+    if (mode === 'seat') { seatLook.yaw = 0; seatLook.pitch = 0; }
+    btnSeat.textContent = mode === 'seat' ? '↺ ' + T_OVER : '👁 ' + T_FROM;
+    label.hidden = mode !== 'seat';
+    if (mode === 'seat' && focus) label.textContent = focus.r + '-' + T_ROW + ', ' + focus.s + '-' + T_SEAT;
+    setTarget();
+  }
+  function refreshButton() {
+    btnSeat.disabled = !focus && mode !== 'seat';
+  }
+  btnSeat.addEventListener('click', function () {
+    if (mode === 'seat') setMode('over'); else if (focus) setMode('seat');
+    refreshButton();
+  });
+
+  // ---- Sichqoncha / barmoq ----
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(ev) {
+    var rc = canvas.getBoundingClientRect();
+    ndc.set(((ev.clientX - rc.left) / rc.width) * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    var hit = ray.intersectObjects([cushion, backrest], false)[0];
+    return hit ? hit.instanceId : -1;
+  }
+  var down = null;
+  canvas.addEventListener('pointerdown', function (ev) {
+    down = { x: ev.clientX, y: ev.clientY, t: Date.now(), lx: ev.clientX, ly: ev.clientY, moved: false };
+    canvas.setPointerCapture(ev.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (ev) {
+    if (down) {
+      var dx = ev.clientX - down.lx, dy = ev.clientY - down.ly;
+      if (Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 5) { down.moved = true; canvas.classList.add('dragging'); }
+      if (down.moved) {
+        if (mode === 'seat') {
+          seatLook.yaw = Math.max(-0.9, Math.min(0.9, seatLook.yaw - dx * 0.004));
+          seatLook.pitch = Math.max(-0.4, Math.min(0.4, seatLook.pitch - dy * 0.003));
+        } else {
+          over.yaw -= dx * 0.006;
+          over.pitch = Math.max(0.1, Math.min(1.4, over.pitch + dy * 0.005));
+        }
+        setTarget();
+      }
+      down.lx = ev.clientX; down.ly = ev.clientY;
+    } else if (ev.pointerType === 'mouse') {
+      var id = pick(ev);
+      canvas.classList.toggle('over-seat', id >= 0);
+      if (id !== hoverIdx) {
+        hoverIdx = id;
+        if (id >= 0 && window.seatHint) window.seatHint(seats[id].r, seats[id].s, seats[id].n);
+      }
+    }
+  });
+  canvas.addEventListener('pointerup', function (ev) {
+    var d = down; down = null; canvas.classList.remove('dragging');
+    if (!d || d.moved || Date.now() - d.t > 500) return;
+    var id = pick(ev);
+    if (id < 0) return;
+    var st = seats[id];
+    if (window.seatHint) window.seatHint(st.r, st.s, st.n);
+    if (st.input.disabled) return;
+    st.input.checked = !st.input.checked;
+    st.input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  canvas.addEventListener('pointercancel', function () { down = null; canvas.classList.remove('dragging'); });
+  canvas.addEventListener('wheel', function (ev) {
+    if (mode === 'seat') return;
+    ev.preventDefault();
+    over.dist = Math.max(7, Math.min(45, over.dist * Math.exp(ev.deltaY * 0.001)));
+    setTarget();
+  }, { passive: false });
+
+  // ---- 2D bilan sinxron ----
+  seats.forEach(function (st) {
+    st.input.addEventListener('change', function () {
+      if (st.input.checked) focus = st;
+      else if (focus === st) {
+        focus = null;
+        for (var i = seats.length - 1; i >= 0; i--) if (seats[i].input.checked) { focus = seats[i]; break; }
+      }
+      if (mode === 'seat') {
+        if (!focus) setMode('over'); else setMode('seat');
+      }
+      refreshButton(); paint();
+    });
+  });
+
+  // ---- O'lcham va chizish sikli ----
+  function resize() {
+    var w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true;
+  }
+  new ResizeObserver(resize).observe(host);
+
+  function loop() {
+    requestAnimationFrame(loop);
+    if (view3d.hidden || document.hidden) return;
+    var moved = step();
+    if (moved || dirty) { renderer.render(scene, cam); dirty = false; }
+  }
+
+  // ---- Ko'rinishlarni almashtirish ----
+  function show(which) {
+    var is3d = which === '3d';
+    view3d.hidden = !is3d; view2d.hidden = is3d;
+    tab3d.classList.toggle('active', is3d); tab2d.classList.toggle('active', !is3d);
+    if (is3d) { resize(); dirty = true; }
+  }
+  tab3d.addEventListener('click', function () { show('3d'); });
+  tab2d.addEventListener('click', function () { show('2d'); });
+
+  // boshlang'ich holat
+  seats.forEach(function (st) { if (st.input.checked) focus = st; });
+  setTarget();
+  cur.x = tgt.x; cur.y = tgt.y; cur.z = tgt.z; cur.yaw = tgt.yaw; cur.pitch = tgt.pitch; cur.fov = tgt.fov;
+  cam.fov = cur.fov; cam.updateProjectionMatrix();
+  paint(); refreshButton();
+  tabs.hidden = false;
+  show('3d');
+  loop();
+  window.__hall3d = { ready: true, seats: seats.length };
+}
 </script>
 {% endblock %}
