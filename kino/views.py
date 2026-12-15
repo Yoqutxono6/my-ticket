@@ -19,7 +19,7 @@ from . import assistant
 from .forms import RegisterForm
 from .models import Cinema, Movie, Session, Ticket
 
-MAX_SEATS = 10  # bitta foydalanuvchi bir vaqtda ko'pi bilan nechta o'rinni band qila oladi
+MAX_SEATS = 20  # bitta foydalanuvchi bir vaqtda ko'pi bilan nechta o'rinni band qila oladi
 HOLD_MINUTES = 10  # to'lanmagan o'rin necha daqiqa band turadi
 ENTRY_BEFORE = timedelta(hours=2)  # seansdan qancha oldin kirishga ruxsat
 
