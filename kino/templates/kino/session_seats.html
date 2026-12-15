@@ -2,14 +2,70 @@
 {% load i18n %}
 {% block content %}
 <style>
-  .seat-map { overflow-x: auto; padding-bottom: .5rem; }
-  .seat-row { display: flex; align-items: center; gap: .25rem; margin-bottom: .4rem; width: max-content; margin-inline: auto; }
-  .row-num { width: 24px; text-align: right; margin-right: .35rem; color: var(--bs-secondary-color); font-size: .85rem; }
-  .seat { min-width: 36px; padding: .25rem 0; }
+  /* ---- Zal: 3D ekran + yarim oysimon qatorlar + o'rtada yo'lak ---- */
+  .seat-map { overflow-x: auto; padding: .5rem .25rem 1rem; }
+  .hall-stage {
+    width: max-content; margin-inline: auto; padding-inline: .5rem;
+    transform: perspective(1100px) rotateX(9deg); transform-origin: 50% 0;
+  }
+
+  /* Egilgan 3D ekran */
+  .screen3d { position: relative; height: 64px; margin: 0 8% 2.2rem; }
+  .screen3d::before {              /* ekranning o'zi: yuqori qirrasi egilgan */
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 100%;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border-top: 5px solid color-mix(in srgb, var(--bs-body-color) 70%, transparent);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bs-body-color) 28%, transparent), transparent 85%);
+    transform: perspective(380px) rotateX(38deg); transform-origin: 50% 100%;
+    box-shadow: 0 -14px 34px -10px color-mix(in srgb, var(--bs-body-color) 45%, transparent);
+  }
+  .screen3d::after {               /* ekrandan tushayotgan yorug'lik */
+    content: ""; position: absolute; left: -2%; right: -2%; top: 100%; height: 70px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bs-body-color) 14%, transparent), transparent);
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); pointer-events: none;
+  }
+  .screen3d span {
+    position: absolute; left: 0; right: 0; bottom: -1.5rem; text-align: center;
+    font-size: .72rem; letter-spacing: .5em; color: var(--bs-secondary-color); font-weight: 600;
+  }
+
+  /* Qatorlar */
+  .seat-row { display: flex; align-items: center; justify-content: center; gap: .3rem; margin-bottom: .35rem; padding-bottom: 0; }
+  .row-num { width: 22px; font-size: .75rem; color: var(--bs-secondary-color); text-align: center; flex: none; }
+  .seat-cell { flex: none; transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg)); }
+  .seat-cell.aisle { margin-right: var(--aisle, 26px); }
+
+  /* O'rindiq */
+  .seat-cell label {
+    display: block; width: 34px; height: 31px; line-height: 27px; text-align: center;
+    font-size: .72rem; font-weight: 600; cursor: pointer; user-select: none;
+    border: 2px solid var(--bs-success); color: var(--bs-success);
+    border-radius: 9px 9px 4px 4px; border-bottom-width: 5px;
+    background: transparent; transition: transform .1s, background .1s, color .1s;
+  }
+  .seat-cell label:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--bs-success) 16%, transparent); }
+  .seat-cell input:checked + label { background: var(--bs-success); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bs-success) 30%, transparent); }
+  .seat-cell input:focus-visible + label { outline: 2px solid var(--bs-body-color); outline-offset: 2px; }
+  .seat-cell input:disabled + label {
+    cursor: not-allowed; border-color: var(--bs-secondary-bg); color: transparent;
+    background: color-mix(in srgb, var(--bs-secondary-color) 38%, transparent);
+  }
+  .seat-cell input:disabled + label:hover { transform: none; }
+
+  /* Belgilar va ko'rinish izohi */
+  .legend { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; font-size: .82rem; color: var(--bs-secondary-color); }
+  .legend i { display: inline-block; width: 16px; height: 14px; border-radius: 5px 5px 2px 2px; margin-right: .35rem; vertical-align: -2px; border: 2px solid var(--bs-success); border-bottom-width: 4px; }
+  .legend i.l-taken { border-color: var(--bs-secondary-bg); background: color-mix(in srgb, var(--bs-secondary-color) 38%, transparent); }
+  .legend i.l-pick { background: var(--bs-success); }
+  .view-hint { min-height: 2.6rem; display: flex; align-items: center; justify-content: center; text-align: center;
+               font-size: .9rem; padding: .4rem .8rem; border-radius: .6rem; background: var(--bs-tertiary-bg); }
   .scroll-hint { display: none; }
+
   @media (max-width: 576px) {
-    .seat { min-width: 26px; font-size: .7rem; padding: .2rem 0; }
-    .seat-row { gap: .15rem; }
+    .hall-stage { transform: perspective(900px) rotateX(7deg); padding-inline: .9rem .5rem; }
+    .seat-cell label { width: 27px; height: 26px; line-height: 21px; font-size: .62rem; border-radius: 7px 7px 3px 3px; }
+    .seat-row { gap: .18rem; }
+    .row-num { width: 16px; font-size: .65rem; }
     .scroll-hint { display: block; }
   }
 </style>
@@ -18,27 +74,39 @@
 <h3>{{ session.movie.title }}</h3>
 <p class="text-muted">{{ session.start_time|date:"d.m.Y H:i" }} · {{ session.hall }} · {{ session.price|floatformat:"0g" }} {% translate "so'm" %}</p>
 
-<div class="text-center mb-3 p-2 bg-dark text-white rounded">{% translate "EKRAN" %}</div>
-<p class="scroll-hint small text-muted text-center">{% translate "Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring" %} ↔</p>
+<p class="scroll-hint small text-muted text-center mb-1">{% translate "Barcha o'rinlarni ko'rish uchun zalni yon tomonga suring" %} ↔</p>
 
 <form method="post" id="seat-form">
     {% csrf_token %}
     <div class="seat-map">
-    {% for row in rows %}
-        <div class="seat-row">
-            <span class="row-num">{{ row.number }}</span>
-            {% for seat in row.seats %}
-                <input type="checkbox" class="btn-check" name="seats"
-                       id="s{{ row.number }}-{{ seat.num }}"
-                       value="{{ row.number }}-{{ seat.num }}"
-                       {% if seat.taken %}disabled{% endif %}>
-                <label class="btn btn-sm seat {% if seat.taken %}btn-secondary{% else %}btn-outline-success{% endif %}"
-                       for="s{{ row.number }}-{{ seat.num }}">{{ seat.num }}</label>
-            {% endfor %}
+      <div class="hall-stage">
+        <div class="screen3d"><span>{% translate "EKRAN" %}</span></div>
+        <div class="seat-rows">
+        {% for row in rows %}
+            <div class="seat-row" data-row="{{ row.number }}">
+                <span class="row-num">{{ row.number }}</span>
+                {% for seat in row.seats %}
+                    <span class="seat-cell" data-row="{{ row.number }}" data-seat="{{ seat.num }}">
+                        <input type="checkbox" class="btn-check" name="seats"
+                               id="s{{ row.number }}-{{ seat.num }}"
+                               value="{{ row.number }}-{{ seat.num }}"
+                               {% if seat.taken %}disabled{% endif %}>
+                        <label for="s{{ row.number }}-{{ seat.num }}">{{ seat.num }}</label>
+                    </span>
+                {% endfor %}
+                <span class="row-num">{{ row.number }}</span>
+            </div>
+        {% endfor %}
         </div>
-    {% endfor %}
+      </div>
     </div>
-    <p class="small text-muted mt-3">{% translate "Yashil kontur: bo'sh · Kulrang: band · To'ldirilgan yashil: siz tanlagan" %}</p>
+
+    <div class="legend mb-2">
+        <span><i></i>{% translate "Bo'sh" %}</span>
+        <span><i class="l-taken"></i>{% translate "Band" %}</span>
+        <span><i class="l-pick"></i>{% translate "Siz tanlagan" %}</span>
+    </div>
+    <div class="view-hint mb-3" id="view-hint" aria-live="polite">{% translate "O'rin ustiga olib boring: ekran o'sha joydan qanday ko'rinishini bilib olasiz" %}</div>
 
     <div class="d-flex flex-wrap align-items-center gap-3">
         <button class="btn btn-danger" id="book-btn" disabled>{% translate "Tanlangan o'rinlarni band qilish" %}</button>
@@ -49,10 +117,61 @@
 <script>
   (function () {
     var price = {{ session.price }};
+    var TOTAL_ROWS = {{ rows|length }};
     var T_PICK = "{% filter escapejs %}{% translate "O'rin tanlang" %}{% endfilter %}";
     var T_SEATS = "{% filter escapejs %}{% translate "ta o'rin" %}{% endfilter %}";
     var T_TOTAL = "{% filter escapejs %}{% translate "Jami" %}{% endfilter %}";
     var T_SUM = "{% filter escapejs %}{% translate "so'm" %}{% endfilter %}";
+    var T_ROW = "{% filter escapejs %}{% translate "qator" %}{% endfilter %}";
+    var T_SEAT = "{% filter escapejs %}{% translate "o'rin" %}{% endfilter %}";
+    var T_NEAR = "{% filter escapejs %}{% translate "Ekranga juda yaqin: ekranga boshingizni ko'tarib qarashga to'g'ri keladi" %}{% endfilter %}";
+    var T_BEST = "{% filter escapejs %}{% translate "Eng qulay joy: ekran to'liq va to'g'ri ko'rinadi" %}{% endfilter %}";
+    var T_SIDE = "{% filter escapejs %}{% translate "Yon tomon: ekran biroz burchak ostida ko'rinadi" %}{% endfilter %}";
+    var T_FAR = "{% filter escapejs %}{% translate "Orqa qatorlar: butun ekran ko'rinadi, lekin ancha uzoqroq" %}{% endfilter %}";
+
+    var rowEls = document.querySelectorAll('.seat-row');
+
+    // 1) Qatorni yarim oy shaklida egish va o'rtaga yo'lak qo'yish
+    var wide = window.matchMedia('(max-width: 576px)').matches;
+    rowEls.forEach(function (row) {
+      var cells = row.querySelectorAll('.seat-cell');
+      var n = cells.length;
+      if (!n) return;
+      var mid = (n - 1) / 2;
+      var depth = Math.min(wide ? 12 : 22, n * (wide ? 0.8 : 1.3));   // markaz qanchalik pastga tushadi
+      var tilt = wide ? 5 : 8;                                          // chetdagi o'rindiq burchagi
+      cells.forEach(function (c, i) {
+        var t = mid === 0 ? 0 : (i - mid) / mid;                        // -1 (chap chet) ... +1 (o'ng chet)
+        c.style.setProperty('--dy', (depth * (1 - t * t)).toFixed(1) + 'px');
+        c.style.setProperty('--rot', (-t * tilt).toFixed(1) + 'deg');
+      });
+      if (n >= 4) cells[Math.ceil(n / 2) - 1].classList.add('aisle');   // o'rtadagi yo'lak
+    });
+    // chetki o'rindiqlar qator raqamiga kirib ketmasligi uchun qator tagiga joy
+    var extra = wide ? 22 : 40;
+    document.querySelector('.seat-rows').style.paddingBottom = extra + 'px';
+
+    // 2) Qaysi joydan qanday ko'rinishini aytish
+    var hint = document.getElementById('view-hint');
+    function describe(cell) {
+      var r = +cell.dataset.row, s = +cell.dataset.seat;
+      var n = cell.parentNode.querySelectorAll('.seat-cell').length;
+      var p = TOTAL_ROWS > 1 ? (r - 1) / (TOTAL_ROWS - 1) : 0.5;        // 0 = eng old, 1 = eng orqa
+      var h = n > 1 ? Math.abs((s - 1) / (n - 1) - 0.5) * 2 : 0;         // 0 = o'rta, 1 = chet
+      var text;
+      if (p < 0.2) text = T_NEAR;
+      else if (p > 0.8) text = T_FAR;
+      else if (h > 0.6) text = T_SIDE;
+      else text = T_BEST;
+      hint.textContent = r + "-" + T_ROW + ", " + s + "-" + T_SEAT + " — " + text;
+    }
+    document.querySelectorAll('.seat-cell').forEach(function (c) {
+      c.addEventListener('mouseenter', function () { describe(c); });
+      c.addEventListener('focusin', function () { describe(c); });
+      c.addEventListener('click', function () { describe(c); });
+    });
+
+    // 3) Tanlanganlar soni va jami narx
     var boxes = document.querySelectorAll('#seat-form input[name=seats]');
     var btn = document.getElementById('book-btn');
     var summary = document.getElementById('summary');

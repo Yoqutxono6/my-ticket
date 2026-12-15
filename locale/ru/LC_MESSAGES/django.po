@@ -861,3 +861,46 @@ msgstr "Сеанс завершён. Вход запрещён."
 #: kino/views.py:415
 msgid "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi."
 msgstr "Вход разрешён. Билет отмечен как использованный."
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Bo'sh"
+msgstr "Свободно"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Band"
+msgstr "Занято"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Siz tanlagan"
+msgstr "Ваш выбор"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "qator"
+msgstr "ряд"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "o'rin"
+msgstr "место"
+
+#: kino/templates/kino/session_seats.html:1
+msgid ""
+"O'rin ustiga olib boring: ekran o'sha joydan qanday ko'rinishini bilib "
+"olasiz"
+msgstr "Наведите на место, чтобы увидеть, как оттуда виден экран"
+
+#: kino/templates/kino/session_seats.html:1
+msgid ""
+"Ekranga juda yaqin: ekranga boshingizni ko'tarib qarashga to'g'ri keladi"
+msgstr "Очень близко к экрану: придётся смотреть, запрокинув голову"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Eng qulay joy: ekran to'liq va to'g'ri ko'rinadi"
+msgstr "Лучшие места: экран виден целиком и прямо"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Yon tomon: ekran biroz burchak ostida ko'rinadi"
+msgstr "Сбоку: экран виден под небольшим углом"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Orqa qatorlar: butun ekran ko'rinadi, lekin ancha uzoqroq"
+msgstr "Задние ряды: виден весь экран, но он заметно дальше"

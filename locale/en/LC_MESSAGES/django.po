@@ -860,3 +860,46 @@ msgstr "The show has ended. Entry denied."
 #: kino/views.py:415
 msgid "Kirishga ruxsat berildi. Chipta ishlatilgan deb belgilandi."
 msgstr "Entry allowed. The ticket is marked as used."
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Bo'sh"
+msgstr "Free"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Band"
+msgstr "Taken"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Siz tanlagan"
+msgstr "Your pick"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "qator"
+msgstr "row"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "o'rin"
+msgstr "seat"
+
+#: kino/templates/kino/session_seats.html:1
+msgid ""
+"O'rin ustiga olib boring: ekran o'sha joydan qanday ko'rinishini bilib "
+"olasiz"
+msgstr "Hover over a seat to see how the screen looks from there"
+
+#: kino/templates/kino/session_seats.html:1
+msgid ""
+"Ekranga juda yaqin: ekranga boshingizni ko'tarib qarashga to'g'ri keladi"
+msgstr "Very close to the screen: you will have to tilt your head up"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Eng qulay joy: ekran to'liq va to'g'ri ko'rinadi"
+msgstr "Best seats: the whole screen is in front of you"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Yon tomon: ekran biroz burchak ostida ko'rinadi"
+msgstr "Side seats: the screen is seen at a slight angle"
+
+#: kino/templates/kino/session_seats.html:1
+msgid "Orqa qatorlar: butun ekran ko'rinadi, lekin ancha uzoqroq"
+msgstr "Back rows: the whole screen is visible, but farther away"
