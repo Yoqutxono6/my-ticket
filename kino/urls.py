@@ -14,4 +14,7 @@ urlpatterns = [
     path("savollar/", views.faq, name="faq"),
     path("yordamchi/", views.assistant_api, name="assistant"),
     path("chiptani-qaytarish/", views.refund, name="refund"),
+    # Ochiq API (JSON): boshqa dasturlar afisha va seanslarni shu yerdan oladi
+    path("api/filmlar/", views.api_movies, name="api_movies"),
+    path("api/seanslar/", views.api_sessions, name="api_sessions"),
 ]

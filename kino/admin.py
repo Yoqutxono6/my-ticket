@@ -13,11 +13,13 @@ class BlankTextMixin:
     text_columns = ()
 
     def before_import_row(self, row, **kwargs):
+        """Har bir qatorni import qilishdan oldin bo'sh matn kataklarini "" ga almashtiradi."""
         for col in self.text_columns:
             if row.get(col) is None:
                 row[col] = ""
 
 class CinemaResource(BlankTextMixin, resources.ModelResource):
+    """Kinoteatrlarni Excel orqali import/eksport qilish: ustunlar o'zbekcha nomlangan."""
     text_columns = ("Manzil", "Telefon", "Tarixi", "Xarita havolasi")
 
     name = fields.Field(attribute="name", column_name="Nomi")
@@ -28,6 +30,7 @@ class CinemaResource(BlankTextMixin, resources.ModelResource):
     longitude = fields.Field(attribute="longitude", column_name="Uzunlik")
     map_url = fields.Field(attribute="map_url", column_name="Xarita havolasi")
 
+    # Shu nomli kinoteatr bazada bo'lsa, yangisi qo'shilmaydi, mavjudi yangilanadi.
     class Meta:
         model = Cinema
         import_id_fields = ("name",)  # shu nomli kinoteatr bo'lsa, yangilanadi
@@ -35,6 +38,7 @@ class CinemaResource(BlankTextMixin, resources.ModelResource):
 
 
 class MovieResource(BlankTextMixin, resources.ModelResource):
+    """Film va tadbirlarni Excel orqali import/eksport qilish."""
     text_columns = ("Tavsif", "Treyler havolasi")
 
     title = fields.Field(attribute="title", column_name="Nomi")
@@ -46,6 +50,7 @@ class MovieResource(BlankTextMixin, resources.ModelResource):
     trailer_url = fields.Field(attribute="trailer_url", column_name="Treyler havolasi")
     is_archived = fields.Field(attribute="is_archived", column_name="Arxivda")
 
+    # Shu nomli film bazada bo'lsa, mavjudi yangilanadi.
     class Meta:
         model = Movie
         import_id_fields = ("title",)  # shu nomli film bo'lsa, yangilanadi
@@ -53,6 +58,8 @@ class MovieResource(BlankTextMixin, resources.ModelResource):
                   "description", "trailer_url", "is_archived")
 
     def before_import_row(self, row, **kwargs):
+        """Excel'dagi "Kino", "Konsert" kabi turkum nomini bazadagi qiymatga
+            (kino, konsert...) aylantiradi; "Arxivda" bo'sh bo'lsa 0 qo'yadi."""
         super().before_import_row(row, **kwargs)
         # "Kino", "Madaniy tadbir" kabi yozuvni bazadagi qiymatga aylantiradi
         names = {label.lower(): key for key, label in Movie.CATEGORY_CHOICES}
@@ -63,12 +70,14 @@ class MovieResource(BlankTextMixin, resources.ModelResource):
 
 
 class HallResource(resources.ModelResource):
+    """Zallarni Excel orqali import qilish: kinoteatr nomi bo'yicha bog'lanadi."""
     cinema = fields.Field(attribute="cinema", column_name="Kinoteatr",
                           widget=ForeignKeyWidget(Cinema, "name"))
     name = fields.Field(attribute="name", column_name="Zal nomi")
     rows = fields.Field(attribute="rows", column_name="Qatorlar soni")
     seats_per_row = fields.Field(attribute="seats_per_row", column_name="Qatordagi o'rinlar")
 
+    # Kinoteatr + zal nomi bir xil bo'lsa, zal yangilanadi.
     class Meta:
         model = Hall
         import_id_fields = ("cinema", "name")
@@ -76,6 +85,7 @@ class HallResource(resources.ModelResource):
 
 
 class SessionResource(resources.ModelResource):
+    """Seanslarni Excel orqali import qilish: film nomi, kinoteatr, zal, vaqt va narx."""
     movie = fields.Field(attribute="movie", column_name="Film",
                          widget=ForeignKeyWidget(Movie, "title"))
     cinema_name = fields.Field(column_name="Kinoteatr")
@@ -86,6 +96,7 @@ class SessionResource(resources.ModelResource):
                               widget=DateTimeWidget(format="%d.%m.%Y %H:%M"))
     price = fields.Field(attribute="price", column_name="Narxi (so'm)")
 
+    # Film + zal + vaqt bir xil bo'lsa, seans takroran qo'shilmaydi.
     class Meta:
         model = Session
         import_id_fields = ("movie", "hall", "start_time")  # takrorlanmaydi
@@ -93,6 +104,8 @@ class SessionResource(resources.ModelResource):
 
     def before_import(self, dataset, **kwargs):
         # Har bir qator uchun kinoteatr va zal nomidan zalni topadi
+        """Import boshlanishidan oldin har bir qator uchun kinoteatr va zal nomidan
+            zal ID sini topib, hall_id ustuniga yozadi."""
         ids = []
         for row in dataset.dict:
             hall = Hall.objects.filter(
@@ -105,6 +118,7 @@ class SessionResource(resources.ModelResource):
         dataset.append_col(ids, header="hall_id")
 
     def before_import_row(self, row, **kwargs):
+        """Zal topilmagan qatorda tushunarli o'zbekcha xato beradi."""
         if not row.get("hall_id"):
             raise ValueError(
                 f"Zal topilmadi: {row.get('Kinoteatr')} – {row.get('Zal nomi')}. "
@@ -112,9 +126,11 @@ class SessionResource(resources.ModelResource):
             )
 
     def dehydrate_cinema_name(self, obj):
+        """Eksportda "Kinoteatr" ustunini to'ldiradi."""
         return obj.hall.cinema.name if obj.hall.cinema else ""
 
     def dehydrate_hall_name(self, obj):
+        """Eksportda "Zal nomi" ustunini to'ldiradi."""
         return obj.hall.name
 
 
@@ -122,6 +138,7 @@ class SessionResource(resources.ModelResource):
 
 @admin.register(Cinema)
 class CinemaAdmin(ImportExportModelAdmin):
+    """Admin panel: kinoteatrlar ro'yxati, qidiruv va Excel import/eksport tugmalari."""
     resource_classes = [CinemaResource]
     list_display = ("name", "address", "phone")
     search_fields = ("name", "address")
@@ -129,6 +146,7 @@ class CinemaAdmin(ImportExportModelAdmin):
 
 @admin.register(Movie)
 class MovieAdmin(ImportExportModelAdmin):
+    """Admin panel: filmlar ro'yxati, turkum va arxiv bo'yicha filtr, Excel import/eksport."""
     resource_classes = [MovieResource]
     list_display = ("title", "category", "genre", "duration", "age_limit", "is_archived")
     list_filter = ("category", "is_archived")
@@ -137,6 +155,7 @@ class MovieAdmin(ImportExportModelAdmin):
 
 @admin.register(Hall)
 class HallAdmin(ImportExportModelAdmin):
+    """Admin panel: zallar ro'yxati, kinoteatr bo'yicha filtr, Excel import/eksport."""
     resource_classes = [HallResource]
     list_display = ("name", "cinema", "rows", "seats_per_row")
     list_filter = ("cinema",)
@@ -144,6 +163,7 @@ class HallAdmin(ImportExportModelAdmin):
 
 @admin.register(Session)
 class SessionAdmin(ImportExportModelAdmin):
+    """Admin panel: seanslar ro'yxati, kinoteatr va film bo'yicha filtr, Excel import/eksport."""
     resource_classes = [SessionResource]
     list_display = ("movie", "hall", "start_time", "price")
     list_filter = ("hall__cinema", "movie")
@@ -152,6 +172,7 @@ class SessionAdmin(ImportExportModelAdmin):
 
 @admin.register(Ticket)
 class TicketAdmin(admin.ModelAdmin):
+    """Admin panel: sotilgan chiptalar, to'langan/ishlatilgan bo'yicha filtr va xaridor bo'yicha qidiruv."""
     list_display = ("session", "row", "seat", "user", "price", "is_paid", "is_used")
     list_filter = ("is_paid", "is_used")
     search_fields = ("user__username",)

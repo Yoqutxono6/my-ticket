@@ -17,6 +17,7 @@ UZ_MESSAGES = {
 
 
 def to_uzbek(message):
+    """Django'ning inglizcha xato xabarini o'zbekchaga o'giradi (UZ_MESSAGES lug'ati bo'yicha)."""
     if message in UZ_MESSAGES:
         return UZ_MESSAGES[message]
     if message.startswith("This password is too short"):
@@ -32,6 +33,7 @@ class RegisterForm(UserCreationForm):
     """Ro'yxatdan o'tish formasi: yozuvlar va xatolar o'zbekcha."""
 
     def __init__(self, *args, **kwargs):
+        """Maydon nomlari va yordamchi matnlarni tanlangan tilga o'rnatadi."""
         super().__init__(*args, **kwargs)
         self.fields["username"].label = _("Foydalanuvchi nomi")
         self.fields["username"].help_text = _("Harf va raqamlar, 150 belgigacha. Masalan: ali_2006")
@@ -44,6 +46,7 @@ class RegisterForm(UserCreationForm):
         self.fields["password2"].help_text = _("Xuddi shu parolni yana bir marta yozing.")
 
     def full_clean(self):
+        """Formani tekshiradi; sayt o'zbek tilida bo'lsa xato xabarlarini o'zbekchaga o'giradi."""
         super().full_clean()
         if not (get_language() or "uz").startswith("uz"):
             return  # rus va ingliz tilida Django'ning o'z tarjimalari ishlatiladi
@@ -59,6 +62,7 @@ class LoginForm(AuthenticationForm):
     }
 
     def __init__(self, *args, **kwargs):
+        """Login va parol maydonlarining nomlarini tanlangan tilga o'rnatadi."""
         super().__init__(*args, **kwargs)
         self.fields["username"].label = _("Foydalanuvchi nomi")
         self.fields["password"].label = _("Parol")

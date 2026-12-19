@@ -62,12 +62,19 @@ BREAK = timedelta(minutes=25)  # seanslar orasidagi tanaffus (tozalash, reklama)
 
 
 def ceil5(dt):
-    """Vaqtni keyingi 5 daqiqaga yaxlitlaydi (19:43 -> 19:45)."""
-    extra = (-dt.minute) % 5
-    return dt.replace(second=0, microsecond=0) + timedelta(minutes=extra)
+    """Vaqtni keyingi 5 daqiqaga yuqoriga yaxlitlaydi (19:43 -> 19:45, 19:45:30 -> 19:50).
+
+    Soniyalar ham hisobga olinadi: aks holda 19:45:30 -> 19:45:00 bo'lib, vaqt orqaga
+    ketardi va fill_day() siklining cheksiz aylanishiga olib kelardi.
+    """
+    rounded = dt.replace(second=0, microsecond=0)
+    if rounded < dt:                      # soniyasi bor bo'lsa, keyingi daqiqaga o'tamiz
+        rounded += timedelta(minutes=1)
+    return rounded + timedelta(minutes=(-rounded.minute) % 5)
 
 
 def price_for(start):
+    """Seans narxi: ertalab arzonroq, kechqurun qimmatroq; dam olish kunlari +10 000 so'm."""
     local = timezone.localtime(start)
     if local.hour < 12:
         base = 35000
@@ -81,14 +88,17 @@ def price_for(start):
 
 
 class Command(BaseCommand):
+    """`python manage.py seanslar` buyrug'i."""
     help = "Mashhur filmlarni qo'shadi va barcha zallar uchun seanslar yaratadi"
 
     def add_arguments(self, parser):
+        """Buyruq parametrlari: --kun (necha kunlik) va --posterlarsiz."""
         parser.add_argument("--kun", type=int, default=14, help="Necha kunlik seans (standart: 14)")
         parser.add_argument("--posterlarsiz", action="store_true",
                             help="Posteri yo'q filmlarga avtomatik poster chizmaslik")
 
     def handle(self, *args, **opts):
+        """Buyruqning asosiy qismi: filmlarni qo'shadi va har bir zal uchun har kunga seanslar yaratadi."""
         days = max(1, opts["kun"])
         movies = self.ensure_movies()
         halls = list(Hall.objects.select_related("cinema").order_by("pk"))
@@ -138,7 +148,7 @@ class Command(BaseCommand):
         last = timezone.make_aware(datetime.combine(day, LAST_START), tz)
         created = 0
         k = 0
-        while cursor <= last:
+        while cursor <= last and k < 500:       # k < 500: har ehtimolga qarshi himoya
             movie = available[(offset + k) % len(available)]
             k += 1
             start, end = cursor, cursor + timedelta(minutes=movie.duration)

@@ -47,14 +47,17 @@ def norm(text):
 
 
 def has(q, *words):
+    """Savolda berilgan so'zlardan birortasi bormi."""
     return any(w in q for w in words)
 
 
 def som(n):
+    """Narxni chiroyli yozadi: 45000 -> "45 000 so'm"."""
     return f"{n:,}".replace(",", " ") + " so'm"
 
 
 def day_label(d):
+    """Sanani so'z bilan yozadi: "bugun", "ertaga" yoki "19 dekabr"."""
     today = timezone.localdate()
     if d == today:
         return "bugun"
@@ -74,22 +77,26 @@ def day_adj(d):
 
 
 def upcoming():
+    """Hali boshlanmagan seanslar (arxivdagi filmlarsiz), vaqt bo'yicha tartiblangan."""
     return (Session.objects.filter(start_time__gte=timezone.now(), movie__is_archived=False)
             .select_related("movie", "hall__cinema")
             .annotate(sold=Count("ticket")))
 
 
 def movie_link(movie):
+    """Javob ostidagi film sahifasi havolasi."""
     return {"label": movie.title, "url": reverse("movie_detail", args=[movie.pk])}
 
 
 def session_link(s):
+    """Javob ostidagi seans (zal sxemasi) havolasi."""
     t = timezone.localtime(s.start_time)
     return {"label": f"{s.movie.title}, {day_label(t.date())} {t.strftime(HOUR_FMT)}",
             "url": reverse("session_seats", args=[s.pk])}
 
 
 def reply(text, links=None):
+    """Yordamchi javobi: matn va havolalar ro'yxati (JSON sifatida brauzerga yuboriladi)."""
     return {"text": text, "links": links or []}
 
 
@@ -110,6 +117,7 @@ def find_movie(q):
 
 
 def find_date(q):
+    """Savoldan sanani aniqlaydi: "bugun", "ertaga", "indinga" yoki hafta kuni nomi."""
     today = timezone.localdate()
     if "indinga" in q or "birisi kun" in q:
         return today + timedelta(days=2)
@@ -124,6 +132,7 @@ def find_date(q):
 
 
 def kids_movies(sessions):
+    """Seanslar ichidan bolalar uchun mos filmlarni (har bir filmdan bittadan) ajratadi."""
     from .views import is_for_kids
     seen, result = set(), []
     for s in sessions:
@@ -134,6 +143,7 @@ def kids_movies(sessions):
 
 
 def first_session_per_movie(sessions, limit=4):
+    """Har bir filmning eng yaqin seansini oladi (ko'pi bilan limit ta film)."""
     seen, result = set(), []
     for s in sessions:
         if s.movie_id not in seen:
@@ -145,6 +155,7 @@ def first_session_per_movie(sessions, limit=4):
 
 
 def movie_line(s, all_sessions):
+    """Javobdagi bitta qator: film nomi, janri, davomiyligi, yoshi va eng yaqin seans vaqti."""
     mine = [x for x in all_sessions if x.movie_id == s.movie_id]
     t = timezone.localtime(s.start_time)
     return (f"• {s.movie.title} ({s.movie.genre}, {s.movie.duration} daq., {s.movie.age_limit}+) — "
@@ -170,6 +181,7 @@ def about_movie(movie):
 
 
 def sessions_on(d, extra_filter=None, title=None):
+    """Berilgan kundagi seanslar ro'yxati. Bugun seans qolmagan bo'lsa, ertangisini taklif qiladi."""
     start = timezone.make_aware(datetime(d.year, d.month, d.day), timezone.get_current_timezone())
     qs = upcoming().filter(start_time__gte=start, start_time__lt=start + timedelta(days=1)).order_by("start_time")
     sessions = list(qs)
@@ -193,6 +205,7 @@ def sessions_on(d, extra_filter=None, title=None):
 
 
 def cheapest():
+    """Eng arzon seanslarni ko'rsatadi."""
     sessions = list(upcoming().order_by("price", "start_time")[:30])
     sessions = [s for s in sessions if s.sold < s.hall.rows * s.hall.seats_per_row][:3]
     if not sessions:
@@ -206,6 +219,7 @@ def cheapest():
 
 
 def recommend(sessions=None):
+    """Tavsiya: yaqin kunlardagi filmlardan bir nechtasini taklif qiladi."""
     movies = (Movie.objects.filter(is_archived=False, session__start_time__gte=timezone.now())
               .annotate(sold=Count("session__ticket")).distinct().order_by("-sold", "title")[:3])
     movies = list(movies)
@@ -219,6 +233,7 @@ def recommend(sessions=None):
 
 
 def by_genre(word, label):
+    """Berilgan janrdagi filmlar (masalan, komediya, jangari)."""
     sessions = list(upcoming().order_by("start_time"))
     hits = [s for s in sessions if word in norm(s.movie.genre)]
     picks = first_session_per_movie(hits)
@@ -229,6 +244,7 @@ def by_genre(word, label):
 
 
 def for_kids():
+    """Bolalar uchun filmlar (multfilm yoki yosh chegarasi 6 gacha)."""
     sessions = list(upcoming().order_by("start_time"))
     picks = first_session_per_movie(kids_movies(sessions))
     if not picks:
@@ -238,6 +254,7 @@ def for_kids():
 
 
 def for_age(age):
+    """Berilgan yoshga mos filmlar (yosh chegarasi shu yoshdan oshmaydigan)."""
     sessions = list(upcoming().order_by("start_time"))
     picks = first_session_per_movie([s for s in sessions if s.movie.age_limit <= age], limit=5)
     if not picks:
@@ -248,6 +265,7 @@ def for_age(age):
 
 
 def by_duration(short):
+    """Eng qisqa yoki eng uzun filmlar ro'yxati."""
     movies = list(Movie.objects.filter(is_archived=False, session__start_time__gte=timezone.now())
                   .distinct().order_by("duration" if short else "-duration")[:3])
     if not movies:
@@ -258,6 +276,7 @@ def by_duration(short):
 
 
 def uzbek():
+    """O'zbek filmlari seanslari."""
     sessions = list(upcoming().order_by("start_time"))
     hits = [s for s in sessions
             if any(h in norm(s.movie.title) for h in UZBEK_HINTS)
@@ -270,6 +289,7 @@ def uzbek():
 
 
 def price_info():
+    """Chipta narxlari oralig'i (eng arzon va eng qimmat seans)."""
     agg = Session.objects.filter(start_time__gte=timezone.now()).aggregate(lo=Min("price"))
     sessions = Session.objects.filter(start_time__gte=timezone.now())
     if not agg["lo"]:
@@ -281,6 +301,7 @@ def price_info():
 
 
 def cinemas():
+    """Kinoteatrlar ro'yxati: nomi va manzili."""
     items = list(Cinema.objects.all()[:6])
     if not items:
         return reply("Hozircha kinoteatrlar ro'yxati bo'sh.")
@@ -310,6 +331,8 @@ HELP = {
 
 
 def answer(question):
+    """Yordamchining asosiy funksiyasi: savolni tozalaydi va javob qidiradi.
+    Topilmasa, imlo xatolarini tuzatib qayta urinadi, so'ng umumiy so'zlar bo'yicha javob beradi."""
     q = norm(question)[:300]
     if not q:
         return reply("Savolingizni yozing, masalan: «Bugun qanday filmlar bor?»")
@@ -327,6 +350,8 @@ def answer(question):
 
 
 def _answer(q, loose=False):
+    """Savoldagi kalit so'zlarga qarab mos javob funksiyasini tanlaydi (salomlashish, yo'riqnoma,
+    sana, film, janr, narx, kinoteatr...). Mos javob bo'lmasa None qaytaradi."""
     if has(q, "rahmat", "raxmat", "sagol"):
         return reply("Marhamat! Yana savol bo'lsa, yozing.")
     if q in ("salom", "assalomu alaykum", "hello", "hi", "salom yordamchi") or q.startswith(("salom ", "assalomu")):
@@ -430,10 +455,12 @@ def _answer(q, loose=False):
 
 
 def reply_cinemas():
+    """Kinoteatrlar haqidagi savol uchun javob."""
     return cinemas()
 
 
 def vocabulary():
+    """Imlo tuzatish uchun lug'at: yordamchi tushunadigan so'zlar va afishadagi film nomlari."""
     words = set(re.findall(r"[a-z]{4,}", " ".join([
         "bugun ertaga indinga qanday filmlar seans seanslar chipta sotib narx arzon qimmat bolalar multfilm "
         "tavsiya maslahat kinoteatr manzil qaytarish tolov ozbek jangari komediya fantastika drama tarixiy "

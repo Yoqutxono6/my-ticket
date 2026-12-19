@@ -400,3 +400,36 @@ class OrinLimitiTests(KinoTestBase):
         self.book(self.places(MAX_SEATS - 1))
         self.book(self.places(2, start=MAX_SEATS))
         self.assertEqual(Ticket.objects.count(), MAX_SEATS - 1)
+
+
+class Ceil5Tests(TestCase):
+    """ceil5(): vaqt doim oldinga yaxlitlanadi (seanslar buyrug'i qotib qolmasligi uchun)."""
+
+    def test_soniyali_vaqt_oldinga_yaxlitlanadi(self):
+        from datetime import datetime
+        from kino.management.commands.seanslar import ceil5
+        self.assertEqual(ceil5(datetime(2026, 12, 19, 16, 45, 30)), datetime(2026, 12, 19, 16, 50))
+        self.assertEqual(ceil5(datetime(2026, 12, 19, 16, 43)), datetime(2026, 12, 19, 16, 45))
+        self.assertEqual(ceil5(datetime(2026, 12, 19, 16, 45)), datetime(2026, 12, 19, 16, 45))
+
+
+class ApiTests(KinoTestBase):
+    """Ochiq API: /api/filmlar/ va /api/seanslar/ JSON qaytaradi."""
+
+    def test_filmlar_json(self):
+        response = self.client.get(reverse("api_movies"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Access-Control-Allow-Origin"], "*")
+        data = response.json()
+        titles = [f["nomi"] for f in data["filmlar"]]
+        self.assertIn(self.movie.title, titles)
+
+    def test_seanslar_va_bosh_orinlar(self):
+        Ticket.objects.create(user=self.user, session=self.session, row=1, seat=1, price=1, is_paid=True)
+        data = self.client.get(reverse("api_sessions"), {"film": self.movie.pk}).json()
+        item = next(s for s in data["seanslar"] if s["id"] == self.session.pk)
+        self.assertEqual(item["bosh_orin"], item["jami_orin"] - 1)
+
+    def test_notogri_parametr_400(self):
+        self.assertEqual(self.client.get(reverse("api_sessions"), {"sana": "kecha"}).status_code, 400)
+        self.assertEqual(self.client.get(reverse("api_sessions"), {"film": "abc"}).status_code, 400)

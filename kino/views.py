@@ -74,10 +74,12 @@ def upcoming_sessions():
 
 
 def is_full(session):
+    """Seans to'lganmi: sotilgan chiptalar soni zaldagi o'rinlar soniga yetganmi."""
     return session.sold >= session.hall.rows * session.hall.seats_per_row
 
 
 def date_label(dt, with_time=True):
+    """Sanani o'zbekcha yozadi: "10 dekabr, 19:30" (with_time=False bo'lsa faqat "10 dekabr")."""
     t = timezone.localtime(dt)
     text = f"{t.day} {UZ_MONTHS[t.month - 1]}"
     return f"{text}, {t:%H:%M}" if with_time else text
@@ -148,10 +150,13 @@ def home_sections():
 
 
 def date_label_day(d):
+    """Kunni o'zbekcha yozadi: "19 dekabr"."""
     return f"{d.day} {UZ_MONTHS[d.month - 1]}"
 
 
 def movie_list(request):
+    """Bosh sahifa (afisha): qidiruv, kinoteatr, turkum va sana bo'yicha filtr,
+    14 kunlik sana tasmasi va "Bugun", "Dam olish kunlari", "Bolalar uchun" bo'limlari."""
     q = request.GET.get("q", "").strip()
     cinema_id = request.GET.get("cinema", "").strip()
     cat = request.GET.get("cat", "").strip()
@@ -200,6 +205,7 @@ def movie_list(request):
 
 
 def cinema_list(request):
+    """Kinoteatrlar sahifasi: har bir kinoteatr, uning zallari va xarita havolasi."""
     cinemas = Cinema.objects.prefetch_related("hall_set")
     return render(request, "kino/cinema_list.html", {"cinemas": cinemas})
 
@@ -211,6 +217,7 @@ UZ_WEEKDAYS_FULL = [pgettext_lazy("hafta kuni", "Dushanba"), pgettext_lazy("haft
 
 
 def map_link(cinema):
+    """Kinoteatr xaritasi havolasi: admin kiritgan havola yoki koordinatalardan Google Maps havolasi."""
     if cinema.map_url:
         return cinema.map_url
     if cinema.latitude is not None and cinema.longitude is not None:
@@ -219,6 +226,8 @@ def map_link(cinema):
 
 
 def movie_detail(request, pk):
+    """Film (tadbir) sahifasi: kunlar bo'yicha seanslar, narx oralig'i, joylar,
+    o'xshash tadbirlar va bo'lib o'tgan seanslar arxivi."""
     movie = get_object_or_404(Movie, pk=pk)
     sessions = list(upcoming_sessions().filter(movie=movie))
     for s in sessions:
@@ -265,14 +274,17 @@ def movie_detail(request, pk):
 
 
 def faq(request):
+    """Ko'p beriladigan savollar sahifasi."""
     return render(request, "kino/faq.html", {"hold_minutes": HOLD_MINUTES})
 
 
 def refund(request):
+    """Chiptani qaytarish qoidalari sahifasi."""
     return render(request, "kino/refund.html")
 
 
 def register(request):
+    """Ro'yxatdan o'tish: forma to'g'ri bo'lsa foydalanuvchi yaratiladi va avtomatik tizimga kiritiladi."""
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
@@ -298,6 +310,9 @@ def parse_seat(item, hall):
 
 @login_required
 def session_seats(request, pk):
+    """Zal sxemasi: bo'sh va band o'rinlarni ko'rsatadi.
+    POST so'rovda tanlangan o'rinlarni tekshiradi va HOLD_MINUTES daqiqaga band qiladi
+    (bir foydalanuvchi bir vaqtda MAX_SEATS tadan ortiq o'rin band qila olmaydi)."""
     release_expired()
     session = get_object_or_404(Session.objects.select_related("movie", "hall__cinema"), pk=pk)
 
@@ -351,6 +366,8 @@ def session_seats(request, pk):
 
 @login_required
 def payment(request):
+    """To'lov sahifasi (test rejimi): band qilingan chiptalarni ko'rsatadi,
+    tasdiqlansa ularni "to'langan" deb belgilaydi."""
     release_expired()
     tickets = (Ticket.objects.filter(user=request.user, is_paid=False)
                .select_related("session__movie", "session__hall__cinema")
@@ -375,6 +392,7 @@ def payment(request):
 
 @login_required
 def my_tickets(request):
+    """"Mening chiptalarim": faqat shu foydalanuvchining chiptalari (QR-kod bilan)."""
     release_expired()
     tickets = (Ticket.objects.filter(user=request.user)
                .select_related("session__movie", "session__hall__cinema")
@@ -384,6 +402,8 @@ def my_tickets(request):
 
 @login_required
 def ticket_qr(request, code):
+    """Chiptaning QR-kod rasmini (PNG) yasaydi. Faqat chipta egasi ocha oladi.
+    QR ichida chiptani tekshirish sahifasining havolasi bo'ladi."""
     ticket = get_object_or_404(Ticket, code=code, user=request.user)
     url = request.build_absolute_uri(reverse("verify_ticket", args=[ticket.code]))
     img = qrcode.make(url)
@@ -406,6 +426,8 @@ def entry_status(ticket):
 
 @user_passes_test(is_controller)
 def verify_ticket(request, code):
+    """Kontrolyor sahifasi: chiptaning holatini ko'rsatadi va "Kirishga ruxsat" bosilganda
+    chiptani bir martalik "ishlatilgan" deb belgilaydi. Faqat admin yoki Kontrolyor guruhi uchun."""
     ticket = get_object_or_404(
         Ticket.objects.select_related("session__movie", "session__hall__cinema", "user"),
         code=code,
@@ -441,3 +463,71 @@ def assistant_api(request):
     if not isinstance(question, str):
         question = ""
     return JsonResponse(assistant.answer(question))
+
+
+# ---------- Ochiq API (boshqa dasturlar uchun, faqat o'qish) ----------
+# Masalan, mobil ilova, Telegram bot yoki boshqa sayt afishani shu manzillardan JSON ko'rinishida oladi.
+
+def api_response(data):
+    """JSON javob. Access-Control-Allow-Origin: * — boshqa domendagi sayt ham brauzerdan chaqira oladi."""
+    response = JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+    response["Access-Control-Allow-Origin"] = "*"
+    return response
+
+
+def api_movies(request):
+    """GET /api/filmlar/ — afishadagi filmlar ro'yxati: id, nomi, turkum, janr, davomiylik,
+    yosh chegarasi, eng arzon narx, kelgusi seanslar soni va sahifa havolasi."""
+    sessions = upcoming_sessions()
+    movies = (Movie.objects.filter(is_archived=False)
+              .prefetch_related(Prefetch("session_set", queryset=sessions, to_attr="upcoming"))
+              .order_by("title"))
+    items = []
+    for m in movies:
+        items.append({
+            "id": m.pk,
+            "nomi": m.title,
+            "turkum": m.category,
+            "janr": m.genre,
+            "davomiylik_daqiqa": m.duration,
+            "yosh_chegarasi": m.age_limit,
+            "eng_arzon_narx": min((s.price for s in m.upcoming), default=None),
+            "seanslar_soni": len(m.upcoming),
+            "poster": request.build_absolute_uri(m.poster.url) if m.poster else None,
+            "sahifa": request.build_absolute_uri(reverse("movie_detail", args=[m.pk])),
+        })
+    return api_response({"soni": len(items), "filmlar": items})
+
+
+def api_sessions(request):
+    """GET /api/seanslar/?film=<id>&sana=YYYY-MM-DD — kelgusi seanslar va bo'sh o'rinlar soni.
+    Ikkala parametr ham ixtiyoriy; noto'g'ri qiymat 400 xato bilan qaytadi."""
+    sessions = upcoming_sessions().select_related("movie")
+    film = request.GET.get("film", "").strip()
+    sana = request.GET.get("sana", "").strip()
+    if film:
+        if not film.isdigit():
+            return JsonResponse({"xato": "film raqam bo'lishi kerak"}, status=400)
+        sessions = sessions.filter(movie_id=int(film))
+    if sana:
+        try:
+            day = date.fromisoformat(sana)
+        except ValueError:
+            return JsonResponse({"xato": "sana YYYY-MM-DD ko'rinishida bo'lishi kerak"}, status=400)
+        sessions = sessions.filter(start_time__date=day)
+    items = []
+    for s in sessions[:200]:                      # bitta javobda ko'pi bilan 200 ta seans
+        total = s.hall.rows * s.hall.seats_per_row
+        items.append({
+            "id": s.pk,
+            "film_id": s.movie_id,
+            "film": s.movie.title,
+            "kinoteatr": s.hall.cinema.name if s.hall.cinema else "",
+            "zal": s.hall.name,
+            "boshlanish": timezone.localtime(s.start_time).isoformat(),
+            "narx": s.price,
+            "jami_orin": total,
+            "bosh_orin": max(total - s.sold, 0),
+            "sahifa": request.build_absolute_uri(reverse("session_seats", args=[s.pk])),
+        })
+    return api_response({"soni": len(items), "seanslar": items})

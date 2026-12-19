@@ -30,6 +30,7 @@ PALETTES = [
 
 
 def font(size, bold=True):
+    """Poster uchun shrift: Arial yoki DejaVu, topilmasa standart shrift."""
     names = ["arialbd.ttf", "DejaVuSans-Bold.ttf"] if bold else ["arial.ttf", "DejaVuSans.ttf"]
     for name in names:
         try:
@@ -40,6 +41,7 @@ def font(size, bold=True):
 
 
 def draw_poster(movie):
+    """Bitta film uchun rangli poster rasmini chizadi (turkum, nomi, janri va davomiyligi bilan)."""
     top, bottom = PALETTES[(movie.pk or 0) % len(PALETTES)]
     label = LABELS.get(movie.category, "KINO")
     img = Image.new("RGB", (W, H))
@@ -118,13 +120,16 @@ def draw_poster(movie):
 
 
 class Command(BaseCommand):
+    """`python manage.py posterlar` buyrug'i."""
     help = "Posteri yo'q filmlar uchun avtomatik poster chizadi"
 
     def add_arguments(self, parser):
+        """--hammasi: avtomatik chizilgan posterlarni ham qaytadan chizish."""
         parser.add_argument("--hammasi", action="store_true",
                             help="Posteri bor filmlarni ham qaytadan chizish")
 
     def handle(self, *args, **options):
+        """Posteri yo'q filmlarga poster chizadi. Siz yuklagan haqiqiy posterlarga tegmaydi."""
         movies = Movie.objects.all()
         if not options["hammasi"]:
             movies = movies.filter(poster="")
